@@ -21,7 +21,7 @@ Local artifacts are in `data/outputs/cross-room-yoloe/`. The test database is `d
 ```bash
 .venv/bin/python scripts/room_app.py --port 8001 \
   --data-dir data/room-app/cross-room-test \
-  --reid-weights ../weights/clip/ViT-B-32.pt
+  --reid-weights weights/clip/ViT-B-32.pt
 ```
 
 Search for **Original bottle**, **My glasses**, or **Lanyard keys**. The original web app database was not modified. Room labels in this report come from the supplied clip notes. The app still does not store them.

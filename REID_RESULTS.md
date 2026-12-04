@@ -27,7 +27,7 @@ To reproduce locally using the demo crops:
 ```bash
 .venv/bin/python scripts/probe_reid.py data/outputs/movement-yoloe-masks/IMG_213{7,8} \
   --references data/room-app/reid-references-multiview \
-  --weights ../weights/clip/ViT-B-32.pt \
+  --weights weights/clip/ViT-B-32.pt \
   --label bottle --label "pill bottle" \
   --out data/outputs/reid-bottles-multiview
 ```

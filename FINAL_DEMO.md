@@ -5,7 +5,7 @@ Open [Original bottle in Room Memory](http://127.0.0.1:8001/?q=Original+bottle) 
 ```bash
 .venv/bin/python scripts/room_app.py --port 8001 \
   --data-dir data/room-app/final-demo \
-  --reid-weights ../weights/clip/ViT-B-32.pt
+  --reid-weights weights/clip/ViT-B-32.pt
 ```
 
 ## Walkthrough

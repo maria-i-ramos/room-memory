@@ -2,7 +2,7 @@
 
 ## Run Room Memory in a browser
 
-On a Mac, install Python 3.10 or newer and Git. From the repository root, run `cd room-memory-github-upload`. Create a virtual environment with `python3 -m venv .venv` if needed, then run:
+On a Mac, install Python 3.10 or newer and Git. From the repository root, create a virtual environment with `python3 -m venv .venv` if needed, then run:
 
 ```bash
 .venv/bin/python -m pip install -e '.[detection,web]'
@@ -217,13 +217,13 @@ Pass the same `--surface-references` flag to `scripts/room_app.py` to use it for
 If the CLIP checkpoint is missing, download it once from the project folder:
 
 ```bash
-.venv/bin/python -c 'import clip; clip.load("ViT-B/32", device="cpu", download_root="../weights/clip")'
+.venv/bin/python -c 'import clip; clip.load("ViT-B/32", device="cpu", download_root="weights/clip")'
 ```
 
 Stop the running local server with Control-C and start it with those local weights:
 
 ```bash
-.venv/bin/python scripts/room_app.py --reid-weights ../weights/clip/ViT-B-32.pt
+.venv/bin/python scripts/room_app.py --reid-weights weights/clip/ViT-B-32.pt
 ```
 
 Use the same `--data-dir` and `--surface-references` values you used before, if any. Opening the same database preserves existing recordings and confirmations. The optional weights flag enables enrollment and matching. If the checkpoint is unavailable, the original command still runs the label-based app.

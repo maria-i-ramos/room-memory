@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--standing-photo", type=Path, default=PROJECT /
                         "data/room-app/reid-references-multiview/water-bottle/reference.jpg")
     parser.add_argument("--reid-weights", type=Path,
-                        default=PROJECT.parent / "weights/clip/ViT-B-32.pt")
+                        default=PROJECT / "weights/clip/ViT-B-32.pt")
     args = parser.parse_args()
     recordings = json.loads(CHECKLIST.read_text())
     runs = [args.runs / Path(record["file"]).stem for record in recordings]
