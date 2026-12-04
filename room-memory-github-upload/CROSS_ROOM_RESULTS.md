@@ -2,6 +2,8 @@
 
 Use the [cross-room replay command](START_HERE.md#replay-the-cross-room-recordings) to rerun the detector on all four clips. The [recording checklist](data/checklists/cross_room_recordings.json) records their order and expected placements.
 
+**Enrollment correction.** While checking the prototype's evidence image, we found that the saved desk sighting labeled “Original bottle” highlighted the medicine bottle. We replayed the four clips with two verified water-bottle references. The correct original bottle remained a review candidate in IMG_2367–IMG_2369, and the red bottle remained a review-only candidate in IMG_2370. No identity was automatically accepted in those four checks. The earlier desk entry shows that a review candidate did not replace an existing entry. It cannot be used as evidence that the entry identified the right bottle. The local test database was left unchanged for auditing.
+
 Processed IMG_2367, IMG_2368, and IMG_2369 in filename order with the web app's YOLOE prompts for an enrolled bottle. IMG_2367 is the room used for enrollment. The other two clips are from a second room. IMG_2369 adds a red bottle. YOLOE sampled 40 frames total at 2 FPS. Detection took 19.94 seconds on CPU, excluding frame extraction and appearance matching. The original bottle used two references from earlier recordings. Glasses and keys used one reference each from IMG_2138. The red bottle was never enrolled. The three test clips did not contribute reference photos.
 
 | Clip | Original bottle | Glasses | Keys |

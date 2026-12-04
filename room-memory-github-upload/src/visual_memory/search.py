@@ -4,6 +4,8 @@ from pathlib import Path
 
 import cv2
 
+from visual_memory.pipeline_config import MIN_DETECTION_CONFIDENCE
+
 # Retain common aliases for recordings indexed with COCO labels.
 ALIASES = {
     "glasses": "eyeglasses",
@@ -49,7 +51,7 @@ def resolve_query(query, known_labels=()):
     return text, None
 
 
-def find_last_seen(detections, query, min_confidence=0.25):
+def find_last_seen(detections, query, min_confidence=MIN_DETECTION_CONFIDENCE):
     """Return the most recent sighting of the object, or None.
 
     "Last seen" = the detection with the latest timestamp. If the object appears

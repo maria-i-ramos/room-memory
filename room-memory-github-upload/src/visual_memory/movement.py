@@ -5,6 +5,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from visual_memory.pipeline_config import (
+    MASK_SUPPORT_COVERAGE, MIN_DETECTION_CONFIDENCE, MIN_SUPPORTING_FRAMES,
+    SURFACE_OVERLAP, SURFACE_REFERENCE_MIN_CONFIDENCE,
+)
 from visual_memory.search import load_detections
 from visual_memory.surface_references import REFERENCE_SURFACES, support_points
 
@@ -15,7 +19,7 @@ def covers_object(surface, obj):
     a, b, c, d = surface["xyxy"]
     area = (x2 - x1) * (y2 - y1)
     overlap = max(0, min(c, x2) - max(a, x1)) * max(0, min(d, y2) - max(b, y1))
-    return area > 0 and (c - a) * (d - b) > area and overlap >= 0.8 * area
+    return area > 0 and (c - a) * (d - b) > area and overlap >= SURFACE_OVERLAP * area
 
 
 def supporting_surfaces(items, obj, surfaces, use_masks):
@@ -39,7 +43,7 @@ def supporting_surfaces(items, obj, surfaces, use_masks):
         if cv2.contourArea(contour) <= width * height:
             continue
         covered = sum(cv2.pointPolygonTest(contour, point, False) >= 0 for point in points)
-        if covered / len(points) >= 0.6:
+        if covered / len(points) >= MASK_SUPPORT_COVERAGE:
             matches.add(item["label"].casefold())
     return matches
 
@@ -48,7 +52,7 @@ def placement(folder, query, surfaces):
     return estimate_placement(load_detections(folder), folder, query, surfaces)
 
 
-def estimate_placement(detections, folder, query, surfaces, min_confidence=0.25, *, use_masks=False, surface_references=None):
+def estimate_placement(detections, folder, query, surfaces, min_confidence=MIN_DETECTION_CONFIDENCE, *, use_masks=False, surface_references=None):
     frames = defaultdict(list)
     for item in detections:
         if item["confidence"] >= min_confidence:
@@ -71,7 +75,7 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=0.25,
             matches = supporting_surfaces(items, obj, surfaces, use_masks)
             if surface_references and matches and matches <= REFERENCE_SURFACES:
                 # The surrounding color cannot validate the object's identity.
-                if obj["confidence"] < max(0.5, min_confidence):
+                if obj["confidence"] < max(SURFACE_REFERENCE_MIN_CONFIDENCE, min_confidence):
                     continue
                 label = surface_references.classify(frame, obj["xyxy"])
                 matches = {label} if label in surfaces else set()
@@ -91,7 +95,7 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=0.25,
         surface, evidence = next(iter(votes.items()))
         stronger_conflict = any(other != surface and confidence > strongest_vote[surface]
                                 for other, confidence in ambiguous_support.items())
-        if len(evidence) >= 2 and not stronger_conflict:
+        if len(evidence) >= MIN_SUPPORTING_FRAMES and not stronger_conflict:
             return {"status": "estimated", "location": surface, "evidence": evidence[-1],
                     "supporting_frames": len(evidence)}
     if ambiguous:

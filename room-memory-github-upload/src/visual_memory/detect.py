@@ -4,7 +4,7 @@ from functools import partial
 from pathlib import Path
 import cv2
 
-from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL
+from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL, MIN_DETECTION_CONFIDENCE
 
 
 def checklist_prompts(video_path):
@@ -15,7 +15,13 @@ def checklist_prompts(video_path):
     return list(dict.fromkeys(item["object"] for item in json.loads(path.read_text())["objects"]))
 
 
-def detect_objects(frame_list, frames_folder, model_name=DEFAULT_YOLOE_MODEL, confidence=0.25, *, prompts=None, device=None):
+_MODEL_CACHE = {}
+
+
+def detect_objects(frame_list, frames_folder, model_name=DEFAULT_YOLOE_MODEL, confidence=MIN_DETECTION_CONFIDENCE, *,
+                   prompts=None, device=None, reuse_model=False):
+    """Detect prompted objects. With reuse_model, the YOLO model and its encoded prompts stay in memory
+    between calls, which saves the load and prompt-encoding time for each upload in a long-running app."""
     if not 0 <= confidence <= 1:
         raise ValueError("confidence must be between 0 and 1")
 
@@ -27,11 +33,18 @@ def detect_objects(frame_list, frames_folder, model_name=DEFAULT_YOLOE_MODEL, co
     # Explicit YOLO checkpoints can still reproduce the historical baseline.
     if Path(model_name).name.startswith("yolo"):
         from ultralytics import YOLO, YOLOE
-        if uses_yoloe:
-            model = YOLOE(model_name)
-            model.set_classes(prompts, model.get_text_pe(prompts))
-        else:
-            model = YOLO(model_name)
+        cache_key = (str(model_name), tuple(prompts) if uses_yoloe else None)
+        model = _MODEL_CACHE.get(cache_key) if reuse_model else None
+        if model is None:
+            if uses_yoloe:
+                model = YOLOE(model_name)
+                model.set_classes(prompts, model.get_text_pe(prompts))
+            else:
+                model = YOLO(model_name)
+            if reuse_model:
+                if len(_MODEL_CACHE) >= 2:  # one prompt set with and one without the bottle candidate
+                    _MODEL_CACHE.clear()
+                _MODEL_CACHE[cache_key] = model
 
         def predict(image):
             return model.predict(image, conf=confidence, verbose=False, **device_options)

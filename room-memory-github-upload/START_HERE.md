@@ -9,9 +9,9 @@ On a Mac, install Python 3.10 or newer and Git. From the repository root, run `c
 .venv/bin/python scripts/room_app.py
 ```
 
-Open [Room Memory](http://127.0.0.1:8000). Choose **Add a recording**, select a short room video, and enter when you recorded it. Once its status is **ready**, search for a belonging. New uploads use YOLOE on CPU by default. The first run may download the YOLOE checkpoint and text encoder. Keep the server running while processing. The app logs processing failures under `data/room-app/runs/`.
+Open [Room Memory](http://127.0.0.1:8000). The home screen lists every tracked item with its latest answer. Choose **Add recording**, select a short room video, and enter when you recorded it. Add an optional room name such as “Bedroom.” The header shows **Processing** until the recording is ready. Search for a belonging, or click one on the home screen. Click the video frame to enlarge it, or a **sighting history** entry to open the evidence for that recording. The answer card also shows other moments from the same recording. When a later recording of the same room showed the answer's surface but not the item, a **Worth a look** note says so. It is a hint, not proof. New uploads use YOLOE on CPU by default. The first run may download the YOLOE checkpoint and text encoder. Keep the server running while processing. The app logs processing failures under `data/room-app/runs/`.
 
-The local database, uploads, and evidence are stored under `data/room-app/`. Use `--data-dir` for a separate test database. Use `--import-runs` with saved output folders in oldest-first order to index them without running the detector. Imports have no recording date and are ordered by the supplied list. Dated uploads are ordered by recording time and take precedence over imported history. For identity matching, see [Remember a specific belonging](#remember-a-specific-belonging).
+Pass `--reuse-model` to keep YOLOE loaded between uploads. This saves the model load and prompt encoding for each recording, but the detector then runs inside the app, so a model crash stops the app. It is off by default and has only been tested with a stand-in model. The local database, uploads, and evidence are stored under `data/room-app/`. Recording locations are stored relative to the data folder or project, so a copied database keeps working on another machine as long as the saved runs are in the same place in the project. Use `--data-dir` for a separate test database. Use `--import-runs` with saved output folders in oldest-first order to index them without running the detector. Imports have no recording date and are ordered by the supplied list. Dated uploads are ordered by recording time and take precedence over imported history. For identity matching, see [Remember a specific belonging](#remember-a-specific-belonging).
 
 ## Replay the six original movement recordings
 
@@ -57,7 +57,7 @@ Keep the MOVs in a local folder. If they are in Downloads, run:
   --import-runs data/outputs/cross-room-replay/IMG_{2367,2368,2369,2370}
 ```
 
-Open [the replay app](http://127.0.0.1:8001) to inspect the label-based sightings. The replay script uses the same YOLOE defaults as uploads, including the extra generic bottle prompt used when a bottle is enrolled. The room names are evaluation notes, not app fields. Importing does not recreate the earlier enrollment or re-ID scores automatically. See [the cross-room results](CROSS_ROOM_RESULTS.md) for the original identity experiment and [the re-ID report](REID_RESULTS.md) for its setup.
+Open [the replay app](http://127.0.0.1:8001) to inspect the label-based sightings. The replay script uses the same YOLOE defaults as uploads, including the extra generic bottle prompt used when a bottle is enrolled. To load the checklist's room names and recreate named-item matching in a fresh database, use the [final demo setup](FINAL_DEMO.md). See [the cross-room results](CROSS_ROOM_RESULTS.md) for the original identity experiment.
 
 ## Historical SAM 3 setup
 

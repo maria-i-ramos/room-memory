@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 from visual_memory.movement import estimate_placement
+from visual_memory.pipeline_config import MIN_DETECTION_CONFIDENCE
 from visual_memory.search import load_detections, resolve_query
 
 
@@ -16,7 +17,7 @@ def object_name(query):
     return name
 
 
-def summarize_clip(detections, run, name, surfaces, min_confidence=0.25, *, use_masks=False, surface_references=None):
+def summarize_clip(detections, run, name, surfaces, min_confidence=MIN_DETECTION_CONFIDENCE, *, use_masks=False, surface_references=None):
     label, _ = resolve_query(name, (item["label"] for item in detections))
     candidates = [item for item in detections
                   if item["label"] == label and item["confidence"] >= min_confidence]
@@ -43,7 +44,7 @@ def summarize_clip(detections, run, name, surfaces, min_confidence=0.25, *, use_
     }
 
 
-def search_room(runs, query, surfaces, min_confidence=0.25, *, use_masks=False, surface_references=None):
+def search_room(runs, query, surfaces, min_confidence=MIN_DETECTION_CONFIDENCE, *, use_masks=False, surface_references=None):
     """Return the newest sighting, keeping location uncertainty in that clip."""
     name = object_name(query)
     if not 0 <= min_confidence <= 1:

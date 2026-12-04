@@ -5,6 +5,10 @@ from collections import defaultdict
 import numpy as np
 from PIL import Image
 
+from visual_memory.pipeline_config import (
+    MIN_DETECTION_CONFIDENCE, REID_AUTO_MATCH_THRESHOLD, REID_MIN_MATCHING_FRAMES,
+    REID_REVIEW_THRESHOLD, REID_RUNNER_UP_MARGIN,
+)
 
 # The bottle categories compete for the same YOLOE candidates.
 BOTTLE_LABELS = {"bottle", "water bottle", "medicine bottle", "pill bottle"}
@@ -62,7 +66,7 @@ class IdentityMatcher:
         references = np.asarray(vectors)
         images, candidates = [], []
         for detection in detections:
-            if detection["label"].casefold() not in by_label or detection["confidence"] < 0.25:
+            if detection["label"].casefold() not in by_label or detection["confidence"] < MIN_DETECTION_CONFIDENCE:
                 continue
             frame = run / "frames" / f"frame_{detection['source_frame_index']:06d}.jpg"
             image = crop_detection(frame, detection["xyxy"])
@@ -81,21 +85,21 @@ class IdentityMatcher:
                 )
                 score, key = ranked[0]
                 runner_up = ranked[1][0] if len(ranked) > 1 else None
-                if score < 0.75:
+                if score < REID_REVIEW_THRESHOLD:
                     continue
                 candidate = {**detection, "label": key, "identity_similarity": score}
                 if key not in review or score > review[key]["identity_similarity"]:
                     review[key] = candidate
                 # A single available identity has no runner-up to reject lookalikes.
-                if (runner_up is None and score >= 0.88) or (
-                    runner_up is not None and score - runner_up >= 0.08
+                if (runner_up is None and score >= REID_AUTO_MATCH_THRESHOLD) or (
+                    runner_up is not None and score - runner_up >= REID_RUNNER_UP_MARGIN
                 ):
                     accepted[key].append(candidate)
 
         results = {}
         for key, candidate in review.items():
             matches = accepted[key]
-            if len({d["source_frame_index"] for d in matches}) >= 2:
+            if len({d["source_frame_index"] for d in matches}) >= REID_MIN_MATCHING_FRAMES:
                 results[key] = ("matched", matches)
             else:
                 results[key] = ("review", [candidate])

@@ -19,17 +19,18 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 from visual_memory.last_seen import object_name
 from visual_memory.object_reid import ClipEncoder, IdentityMatcher
-from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL, ITEM_PROMPTS, SURFACES
+from visual_memory.pipeline_config import CONFIRMABLE_SURFACES, DEFAULT_YOLOE_MODEL, ITEM_PROMPTS
+from visual_memory.process import process_video
 from visual_memory.room_index import (
-    add_reference_photo, belonging_names, confirm_surface, connect, dismiss_candidate,
-    enrolled_belongings, find_sightings,
-    index_run, initialize, remember_item, resolve_belonging,
+    add_reference_photo, alternate_frames_for, belonging_names, confirm_surface, connect,
+    dismiss_candidate, enrolled_belongings, index_run, initialize, latest_sightings,
+    remember_item, resolve_belonging, resolve_source, sighting_history, unseen_since,
 )
 from visual_memory.search import resolve_query
 from visual_memory.surface_references import SurfaceReferences
 
 
-def process_queue(root, device, stop, surface_references=None, identity_matcher=None):
+def process_queue(root, device, stop, surface_references=None, identity_matcher=None, reuse_model=False):
     while not stop.is_set():
         with connect(root) as db:
             clip = db.execute("""
@@ -44,15 +45,30 @@ def process_queue(root, device, stop, surface_references=None, identity_matcher=
         run = root / "runs" / str(clip["id"])
         try:
             run.mkdir(parents=True, exist_ok=True)
-            command = [
-                sys.executable, str(PROJECT / "scripts/run_baseline.py"), clip["source"],
-                "--out", str(run), "--model", str(PROJECT / DEFAULT_YOLOE_MODEL), "--device", device,
-            ]
-            if identity_matcher and any("bottle" in item["labels"] for item in enrolled_belongings(root).values()):
-                command.append("--include-bottle-candidates")
-            with (run / "processing.log").open("w") as log:
-                subprocess.run(command, cwd=PROJECT, stdout=log, stderr=subprocess.STDOUT,
-                               check=True, timeout=1800)
+            video = resolve_source(root, clip["source"])
+            bottles = bool(identity_matcher and any(
+                "bottle" in item["labels"] for item in enrolled_belongings(root).values()))
+            if reuse_model:
+                # Keeps the detector loaded between uploads, but a crash in the model takes the app with it.
+                with (run / "processing.log").open("w") as log:
+                    try:
+                        summary = process_video(video, run, model=PROJECT / DEFAULT_YOLOE_MODEL, device=device,
+                                                include_bottle_candidates=bottles)
+                        log.write(f"Done {summary}\n")
+                    except Exception:
+                        import traceback
+                        log.write(traceback.format_exc())
+                        raise
+            else:
+                command = [
+                    sys.executable, str(PROJECT / "scripts/run_baseline.py"), str(video),
+                    "--out", str(run), "--model", str(PROJECT / DEFAULT_YOLOE_MODEL), "--device", device,
+                ]
+                if bottles:
+                    command.append("--include-bottle-candidates")
+                with (run / "processing.log").open("w") as log:
+                    subprocess.run(command, cwd=PROJECT, stdout=log, stderr=subprocess.STDOUT,
+                                   check=True, timeout=1800)
             index_run(root, run, clip["id"], surface_references=surface_references,
                       identity_matcher=identity_matcher)
         except Exception:
@@ -75,28 +91,66 @@ def create_app(root, reid_enabled=False):
     def recorded(timestamp):
         return datetime.fromtimestamp(timestamp).strftime("%b %d, %Y at %I:%M %p") if timestamp is not None else ""
 
+    @app.template_filter("ago")
+    def ago(timestamp):
+        if timestamp is None:
+            return ""
+        seconds = max(0, datetime.now().timestamp() - timestamp)
+        for size, unit in ((86400 * 365, "year"), (86400 * 30, "month"), (86400 * 7, "week"),
+                           (86400, "day"), (3600, "hour"), (60, "minute")):
+            if seconds >= size:
+                count = int(seconds // size)
+                return f"{count} {unit}{'' if count == 1 else 's'} ago"
+        return "just now"
+
+    def overview():
+        """Latest answer for every searchable item, for the home screen."""
+        cards = []
+        for name in belonging_names(root):
+            belonging = resolve_belonging(root, name)
+            latest, located = latest_sightings(sighting_history(root, belonging["key"]))
+            cards.append({"query": name, "title": name, "named": True, "latest": latest, "located": located,
+                          "unseen": len(unseen_since(root, located)) if located else 0})
+        for key, prompt in ITEM_PROMPTS.items():
+            latest, located = latest_sightings(sighting_history(root, key))
+            cards.append({"query": key, "title": key, "named": False, "latest": latest, "located": located,
+                          "unseen": len(unseen_since(root, located)) if located else 0})
+        return cards
+
     @app.get("/")
     def home():
         if "upload_token" not in session:
             session["upload_token"] = secrets.token_urlsafe(32)
         query = request.args.get("q", "").strip()
-        latest = located = None
+        category_search = request.args.get("category") == "1"
+        history = []
+        category = None
         label = ""
         if query:
             try:
                 name = object_name(query)
                 belonging = resolve_belonging(root, name)
-                if belonging and request.args.get("category") != "1":
+                if belonging and not category_search:
                     label = belonging["name"]
-                    latest, located = find_sightings(root, belonging["key"])
+                    category = belonging["category"]
+                    history = sighting_history(root, belonging["key"])
                 else:
                     label, _ = resolve_query(name, ITEM_PROMPTS)
-                    latest, located = find_sightings(root, label)
+                    history = sighting_history(root, label)
             except ValueError as exc:
                 flash(str(exc))
+        latest, located = latest_sightings(history)
+        selected_id = request.args.get("sighting", type=int)
+        selected = next((row for row in history if row["id"] == selected_id), None)
+        shown = [row for row in (located, latest, selected) if row is not None]
         return render_template(
             "room.html", query=query, label=label, latest=latest, located=located,
-            items=ITEM_PROMPTS, surfaces=sorted(SURFACES), upload_token=session["upload_token"],
+            history=history, selected=selected, category=category, category_search=category_search,
+            items=ITEM_PROMPTS, surfaces=sorted(CONFIRMABLE_SURFACES),
+            overview=[] if query else overview(),
+            alternates=alternate_frames_for(root, {row["id"] for row in shown}),
+            unseen=unseen_since(root, located),
+            upload_token=session["upload_token"],
             reid_enabled=reid_enabled, remembered=belonging_names(root),
             now=datetime.now().strftime("%Y-%m-%dT%H:%M"),
         )
@@ -119,6 +173,10 @@ def create_app(root, reid_enabled=False):
         except (ValueError, OverflowError, OSError):
             flash("Enter the recording date and time.")
             return redirect(url_for("home"), code=303)
+        room = " ".join(request.form.get("room", "").split())
+        if len(room) > 80:
+            flash("Enter a room name up to 80 characters.")
+            return redirect(url_for("home"), code=303)
 
         folder = root / "uploads"
         folder.mkdir(exist_ok=True)
@@ -131,8 +189,9 @@ def create_app(root, reid_enabled=False):
                 return redirect(url_for("home"), code=303)
             with connect(root) as db:
                 db.execute("""
-                    INSERT INTO clips(name, recorded_at, source, status) VALUES (?, ?, ?, 'queued')
-                """, (name, timestamp, str(path)))
+                    INSERT INTO clips(name, recorded_at, room, source, status)
+                    VALUES (?, ?, ?, ?, 'queued')
+                """, (name, timestamp, room or None, path.relative_to(root).as_posix()))
         except (OSError, sqlite3.Error):
             path.unlink(missing_ok=True)
             raise
@@ -148,7 +207,7 @@ def create_app(root, reid_enabled=False):
     def clips():
         with connect(root) as db:
             rows = db.execute("""
-                SELECT name, recorded_at, status, error FROM clips
+                SELECT name, room, recorded_at, status, error FROM clips
                 ORDER BY id DESC LIMIT 30
             """).fetchall()
         return jsonify([{**dict(row), "recorded": recorded(row["recorded_at"])} for row in rows])
@@ -163,6 +222,26 @@ def create_app(root, reid_enabled=False):
         if not image.is_file():
             abort(404)
         return send_file(image, mimetype="image/jpeg", max_age=0)
+
+    @app.get("/evidence/<int:sighting_id>/frame/<int:number>")
+    def evidence_frame(sighting_id, number):
+        with connect(root) as db:
+            rows = db.execute("SELECT image FROM sighting_frames WHERE sighting_id = ? ORDER BY seconds",
+                              (sighting_id,)).fetchall()
+        if not 0 <= number < len(rows) or not (root / rows[number]["image"]).is_file():
+            abort(404)
+        return send_file(root / rows[number]["image"], mimetype="image/jpeg", max_age=0)
+
+    @app.get("/evidence/<int:sighting_id>/crop")
+    def evidence_crop(sighting_id):
+        with connect(root) as db:
+            row = db.execute("SELECT image, crop FROM sightings WHERE id = ?", (sighting_id,)).fetchone()
+        if row is None:
+            abort(404)
+        for name in (row["crop"], row["image"]):
+            if name and (root / name).is_file():
+                return send_file(root / name, mimetype="image/jpeg", max_age=0)
+        abort(404)
 
     @app.post("/sightings/<int:sighting_id>/surface")
     def set_surface(sighting_id):
@@ -198,6 +277,10 @@ def create_app(root, reid_enabled=False):
         if name is None:
             abort(404)
         flash(f"Saved a reference photo for {name}.")
+        belonging = resolve_belonging(root, name)
+        if any(row["id"] == sighting_id for row in sighting_history(root, belonging["key"])):
+            return redirect(url_for("home", q=name, sighting=sighting_id,
+                                    _anchor=f"sighting-{sighting_id}"), code=303)
         return redirect(url_for("home", q=name), code=303)
 
     @app.post("/reference-photo")
@@ -238,6 +321,8 @@ def main():
     parser.add_argument("--device", choices=["cpu", "mps"], default="cpu")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--surface-references", type=Path, help="Folder with cropped bed and rug examples")
+    parser.add_argument("--reuse-model", action="store_true",
+                        help="Keep YOLOE loaded between uploads (faster; a model crash then stops the app)")
     parser.add_argument("--reid-weights", type=Path, help="Local CLIP ViT-B/32 weights for remembering named items")
     args = parser.parse_args()
     matcher = None
@@ -262,7 +347,7 @@ def main():
         with connect(root) as db:
             db.execute("UPDATE clips SET status = 'queued' WHERE status = 'processing'")
         stop = threading.Event()
-        worker = threading.Thread(target=process_queue, args=(root, args.device, stop, references, matcher), daemon=True)
+        worker = threading.Thread(target=process_queue, args=(root, args.device, stop, references, matcher, args.reuse_model), daemon=True)
         worker.start()
         try:
             create_app(root, reid_enabled=matcher is not None).run(host="127.0.0.1", port=args.port, use_reloader=False)
