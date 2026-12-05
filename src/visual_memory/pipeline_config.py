@@ -6,8 +6,11 @@ ITEM_PROMPTS = {
     "compact camera": "camera", "card holder": "card holder", "keys": "keys",
     "medicine bottle": "pill bottle",
 }
-SURFACES = {"desk", "bed", "dresser", "rug"}
-CONFIRMABLE_SURFACES = SURFACES | {"floor"}
+SURFACES = {"desk", "bed", "dresser", "rug", "floor"}
+CONFIRMABLE_SURFACES = SURFACES
+# The floor lies under the rug and the bed, so a floor box that also covers an object on either one
+# is not a competing answer. Against a desk or a dresser it is: both stay, and the placement abstains.
+FLOOR_YIELDS_TO = {"bed", "rug"}
 
 # Decision thresholds. These were chosen while looking at IMG_2133-2138 and IMG_2367-2370,
 # so the numbers reported on those clips are not held-out results. Change one only with a

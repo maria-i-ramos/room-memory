@@ -54,13 +54,36 @@ The 10/29 and 13/29 figures in the README reproduce exactly. What the README did
 
 On the 29 placements with simpler prompts, 19 did not come out right: 10 were object-detection problems (7 never detected, 3 detected in under two frames), and 9 were surface problems (3 wrong answers, 2 disagreeing frames, 4 where the object was seen often enough but one surface was found in too few frames). So surface detection is about half of the failures, not most of them. Better surface evidence cannot recover the other half.
 
+## The floor surface
+
+`floor` is now a detector prompt and a surface the search can name, because objects lying on the carpet were being claimed by a desk box. It is a deliberately cautious fix:
+
+- Floor yields to the bed and the rug (`FLOOR_YIELDS_TO` in `pipeline_config.py`): a floor box that also covers an object on either is not a competing answer.
+- Against a desk or a dresser it does not yield. When both boxes cover the object the placement abstains (`overlapping_surfaces`) instead of silently choosing the desk. So the expected gain is fewer wrong answers and some placements on the floor answered correctly, not more answers overall.
+- Saved runs made before this change have no floor detections, so their scores are unchanged.
+
+To measure it, run the same prompts plus `floor` and score them next to the old run:
+
+```bash
+for id in 2133 2134 2135 2136 2137 2138; do
+  .venv/bin/python scripts/run_baseline.py "data/videos/IMG_${id}.MOV" \
+    --model yoloe-11l-seg.pt --out "data/outputs/movement-yoloe-floor/IMG_${id}" \
+    --prompt glasses --prompt bottle --prompt remote --prompt camera \
+    --prompt wallet --prompt key --prompt "pill bottle" \
+    --prompt desk --prompt bed --prompt dresser --prompt rug --prompt floor || break
+done
+.venv/bin/python scripts/evaluate_placements.py --subset all --details
+```
+
+The six clips contain no checklist placement on a bare floor, so this run can only show whether adding `floor` costs correct answers or adds wrong ones on the desk, bed, dresser and rug. It cannot show that floor placements are found. That needs the new clips described below, with some objects left on the carpet.
+
 ## Scoring the surface detector on its own
 
 The placement table can only test a surface when a verified object sits on it, so it has few data points and cannot tell a missed surface from a missed object. `scripts/evaluate_surfaces.py` compares the detector's desk, bed, dresser and rug regions with outlines you draw by hand, frame by frame.
 
 1. List evenly spaced frames to outline (about 8 per clip, across at least three clips):
    `.venv/bin/python scripts/evaluate_surfaces.py --suggest 8 data/outputs/movement-yoloe-simple/IMG_2133`
-2. Open `scripts/surface_labeler.html` in a browser, enter the clip name, open those frame images, and outline every visible surface (keys 1-4 choose desk, bed, dresser, rug). Save the JSON into `data/surface_labels/`.
+2. Open `scripts/surface_labeler.html` in a browser, enter the clip name, open those frame images, and outline every visible surface (keys 1-5 choose desk, bed, dresser, rug, floor). Save the JSON into `data/surface_labels/`.
    Outline all visible surfaces on a frame, because a surface you leave out counts as not visible. Do not start from the detector's boxes: that copies its mistakes into the answer key.
 3. Score:
    `.venv/bin/python scripts/evaluate_surfaces.py --details`
@@ -100,7 +123,7 @@ Frozen settings, all in `src/visual_memory/pipeline_config.py`:
      --aliases 'eyeglasses=glasses,card holder=wallet,keys=key,medicine bottle=pill bottle,water bottle=bottle,remote control=remote,compact camera=camera'
    ```
 
-   Placements on surfaces the detector has no prompt for (a carpeted floor, say) are skipped and counted separately, not scored as wrong.
+   Placements on surfaces the detector has no prompt for (a windowsill, say) are skipped and counted separately, not scored as wrong.
 5. Report correct, wrong and abstained as separate counts, with the interval.
 
 ## Hints that are not scored

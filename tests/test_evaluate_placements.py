@@ -53,7 +53,7 @@ def test_unnameable_surfaces_are_skipped_not_counted_wrong(tmp_path, monkeypatch
     folder = tmp_path / "checklists"
     folder.mkdir()
     (folder / "IMG_9000_objects.json").write_text(json.dumps({"video": "IMG_9000.MOV", "objects": [
-        {"object": "keys", "present": True, "surface": "carpeted floor"},
+        {"object": "keys", "present": True, "surface": "windowsill"},
         {"object": "keys", "present": True, "surface": "desk"},
         {"object": "keys", "present": False, "surface": None},
     ]}))

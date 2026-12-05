@@ -43,6 +43,8 @@ METHODS = {
     "yoloe-original-prompts": ("data/outputs/movement-yoloe", {}),
     "yoloe-simple-prompts": ("data/outputs/movement-yoloe-simple", SIMPLE_PROMPTS),
     "sam3": ("data/outputs/movement-sam3", {}),
+    # The same prompts plus "floor"; create it with the command in EVALUATION.md.
+    "yoloe-simple-prompts + floor": ("data/outputs/movement-yoloe-floor", SIMPLE_PROMPTS),
     # Saved with segmentation polygons, so --masks can test mask-based surface support.
     "yoloe-simple-prompts (mask run)": ("data/outputs/movement-yoloe-masks", SIMPLE_PROMPTS),
 }
@@ -64,7 +66,7 @@ def load_truth(subset, checklist_glob="IMG_213*_objects.json"):
     """Verified placements, optionally limited to the 29 listed in movement_review.md.
 
     Returns (rows, skipped). Placements on surfaces the detector has no prompt for (for example
-    "carpeted floor") are skipped, because no setting could ever name them.
+    "windowsill") are skipped, because no setting could ever name them.
     """
     rows, skipped = [], 0
     for path in sorted(CHECKLISTS.glob(checklist_glob)):

@@ -87,3 +87,20 @@ def test_reason_does_not_change_the_answer(tmp_path):
     assert answer["status"] == "estimated" and answer["location"] == "desk" and "reason" not in answer
     vote_counts = estimate_placement(_detections([["keys", "desk"], ["keys", "bed"]], _box), tmp_path, "keys", {"desk", "bed"})
     assert vote_counts["surface_votes"] == {"desk": 1, "bed": 1}
+
+
+def test_floor_yields_to_bed_and_rug_but_not_to_a_desk(tmp_path):
+    def boxes(label):
+        return [5, 5, 8, 8] if label == "keys" else [0, 0, 100, 100]
+
+    def answer(surface, others=()):
+        frames = [["keys", surface, *others]] * 2
+        return estimate_placement(_detections(frames, boxes), tmp_path, "keys",
+                                  {"desk", "bed", "rug", "floor", "dresser"})
+
+    assert answer("floor")["location"] == "floor"                       # bare floor: floor wins
+    assert answer("rug", ["floor"])["location"] == "rug"                # rug lies on the floor
+    assert answer("bed", ["floor"])["location"] == "bed"
+    both = answer("desk", ["floor"])                                     # a desk box over the floor: no silent pick
+    assert both["status"] == "location uncertain" and both["reason_code"] == "overlapping_surfaces"
+    assert "desk + floor" in both["reason"]

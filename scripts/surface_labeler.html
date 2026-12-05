@@ -53,13 +53,13 @@
   <div><b>Frames</b><ol id="frames"></ol></div>
   <button id="save"><b>Save JSON</b></button>
   <div id="status" role="status"></div>
-  <small>Click to add points, Enter or a click on the first point closes the shape. Keys 1–4 pick a surface,
+  <small>Click to add points, Enter or a click on the first point closes the shape. Keys 1–5 pick a surface,
   Backspace removes the last shape, ← → change frame.</small>
 </aside>
 <main><canvas id="canvas" width="800" height="500"></canvas></main>
 
 <script>
-const SURFACES = [["desk", "#e69f00"], ["bed", "#0072b2"], ["dresser", "#009e73"], ["rug", "#cc79a7"]];
+const SURFACES = [["desk", "#e69f00"], ["bed", "#0072b2"], ["dresser", "#009e73"], ["rug", "#cc79a7"], ["floor", "#8c6d46"]];
 const frames = [];            // {name, width, height, image, regions: [{surface, polygon}]}
 let current = 0, active = "desk", draft = [];
 const $ = id => document.getElementById(id);

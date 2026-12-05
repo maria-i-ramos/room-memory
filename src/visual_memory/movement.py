@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 
 from visual_memory.pipeline_config import (
-    MASK_SUPPORT_COVERAGE, MIN_DETECTION_CONFIDENCE, MIN_SUPPORTING_FRAMES,
+    FLOOR_YIELDS_TO, MASK_SUPPORT_COVERAGE, MIN_DETECTION_CONFIDENCE, MIN_SUPPORTING_FRAMES,
     SURFACE_OVERLAP, SURFACE_REFERENCE_MIN_CONFIDENCE,
 )
 from visual_memory.search import load_detections
@@ -23,6 +23,13 @@ def covers_object(surface, obj):
 
 
 def supporting_surfaces(items, obj, surfaces, use_masks):
+    matches = _covering_surfaces(items, obj, surfaces, use_masks)
+    if "floor" in matches and matches & FLOOR_YIELDS_TO:
+        matches = matches - {"floor"}
+    return matches
+
+
+def _covering_surfaces(items, obj, surfaces, use_masks):
     candidates = [item for item in items if item["label"].casefold() in surfaces]
     if not use_masks or (not obj.get("polygon") and not any(item.get("polygon") for item in candidates)):
         # Keep older saved runs usable.
