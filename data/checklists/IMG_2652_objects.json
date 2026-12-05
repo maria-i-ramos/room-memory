@@ -1,0 +1,55 @@
+{
+ "video": "IMG_2652.MOV",
+ "set": "held-out: third room",
+ "room": "Third room (mantel, vanity desk, dresser, rug)",
+ "note": "Written from the owner's description and frame review BEFORE running any detector. Surfaces mantel and chair are not detector surfaces, so those placements are skipped when scoring.",
+ "objects": [
+  {
+   "object": "eyeglasses",
+   "present": false,
+   "surface": null,
+   "object_id": "glasses"
+  },
+  {
+   "object": "red water bottle",
+   "present": true,
+   "surface": "dresser"
+  },
+  {
+   "object": "maroon water bottle",
+   "present": true,
+   "surface": "rug"
+  },
+  {
+   "object": "remote control",
+   "present": true,
+   "surface": "dresser",
+   "object_id": "remote"
+  },
+  {
+   "object": "laptop",
+   "present": true,
+   "surface": "dresser"
+  },
+  {
+   "object": "camera",
+   "present": true,
+   "surface": "desk"
+  },
+  {
+   "object": "teddy bear",
+   "present": true,
+   "surface": "rug"
+  },
+  {
+   "object": "keys",
+   "present": true,
+   "surface": "rug"
+  },
+  {
+   "object": "charger",
+   "present": true,
+   "surface": "chair"
+  }
+ ]
+}
