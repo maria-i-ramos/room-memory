@@ -72,7 +72,31 @@ python scripts/evaluate_placements.py --subset all
 | 39 | YOLOE objects + SAM 3 surfaces | 16 | 1 | 22 | 94% (73%–99%) of 17 |
 | 39 | SAM 3 alone | 20 | 0 | 19 | 100% (84%–100%) of 20 |
 
-What it shows: SAM 3's surfaces remove two of YOLOE's three wrong answers (the rug placements) and turn two or three answers into abstentions, mostly because frames disagreed on the surface. It does not add correct answers, and SAM 3 alone still scores best. The intervals overlap heavily, all of it is on the clips the settings were chosen on, and the saved SAM 3 run used 11 prompts, so the timing of a surfaces-only run (four prompts) has not been measured.
+What it shows: SAM 3's surfaces remove two of YOLOE's three wrong answers (the rug placements) and turn two or three answers into abstentions, mostly because frames disagreed on the surface. It does not add correct answers, and SAM 3 alone still scores best. The intervals overlap heavily, all of it is on the clips the settings were chosen on, and the saved SAM 3 run used 11 prompts. Timing of a surfaces-only run (four prompts, M3 GPU) was later measured at about 10 seconds per frame (see the held-out section), not the 6 seconds first guessed: most of SAM 3's time is encoding each frame, so fewer prompts save little.
+
+## First held-out result: a third room (IMG_2652-2654)
+
+Three clips of a different room (white vanity desk, white dresser, patterned rug, a mantel and a chair), recorded after every setting here was frozen. The checklists (`data/checklists/IMG_2652-2654_objects.json`) were written from the owner's description and a look at the frames before any detector ran. They hold 26 placements; the 20 on desk, dresser or rug are scored, and the 6 on the mantel and the chair are skipped because the detector has no such surface. Objects move between clips (the two bottles, the remote). The detector was given `glasses, bottle, remote, camera, teddy bear, charger, keys, laptop` plus the five surfaces. Both bottle names map to the prompt `bottle`.
+
+| Method (20 placements) | Correct | Wrong | Abstained | Correct of all (95% CI) | Precision when it answers (95% CI) |
+|---|---:|---:|---:|---|---|
+| YOLOE alone | 5 | 4 | 11 | 25% (11%–47%) | 56% (27%–81%) of 9 |
+| YOLOE objects + SAM 3 surfaces | 5 | 0 | 15 | 25% (11%–47%) | 100% (57%–100%) of 5 |
+
+```bash
+python scripts/evaluate_placements.py --subset all --checklist-glob 'IMG_265*_objects.json' \
+  --method yoloe=data/outputs/new-yoloe --method hybrid=data/outputs/new-hybrid \
+  --aliases 'eyeglasses=glasses,red water bottle=bottle,maroon water bottle=bottle,remote control=remote' --details
+```
+
+What it shows:
+
+- **YOLOE alone is worse here than on the six tuned clips** (precision 56% against 77-84%). All four wrong answers said "desk": the remote and the laptop on the dresser (three answers) and the maroon bottle on the rug. The white dresser was boxed only 1-2 times per clip while `desk` was boxed 7-12 times, and the desk box also covers the mantel. This is the same dresser-read-as-desk mistake seen on the tuned clips, so it is not specific to them.
+- **SAM 3's surfaces removed all four wrong answers** and turned the remote and laptop on the dresser into correct answers. The total correct is still 5, because three camera-on-desk placements that YOLOE got right became abstentions (`overlapping_surfaces`: SAM 3's desk and dresser boxes both cover the camera).
+- **Most remaining failures are objects, not surfaces.** Eight placements abstained because several objects matched the name (two bottles share a prompt, there are two laptops, the teddy bear was boxed twice in one clip), and three because the keys were never detected in any clip.
+- **Small sample.** 5 answers is too few to claim 100%; the interval is 57%-100%. Treat this as the first untuned evidence that SAM 3's surfaces are safer, not as a measured accuracy.
+- **Cost.** SAM 3 for the four surface prompts took 244 s (25 frames), 287 s (29 frames) and 226 s (19 frames) on an M3 GPU: about 10 seconds per frame, against about 10 seconds for YOLOE on a whole clip.
+- **Not tested here:** the `floor` surface (nothing listed sits on bare carpet), bed placements, and the absence hint.
 
 ## The floor surface
 
