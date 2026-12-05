@@ -39,6 +39,8 @@ def summarize_clip(detections, run, name, surfaces, min_confidence=MIN_DETECTION
         "clip": run.name,
         "status": placement["status"],
         "location": placement.get("location"),
+        "reason": placement.get("reason"),
+        "reason_code": placement.get("reason_code"),
         "detection": detection,
         "frame": str(frame),
     }

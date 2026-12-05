@@ -99,18 +99,55 @@ def score(method_root, aliases, truth, use_masks=False):
         label = aliases.get(row["object"], row["object"])
         detections = load_detections(folder)
         result = summarize_clip(detections, folder, label, SURFACES, use_masks=use_masks)
+        reason = {}
         if result is None:
             outcome, why = "abstained", "no detection"
+            reason = {"reason_code": "object_not_detected", "reason": "the object was never detected in this recording"}
         elif result["status"] != "estimated":
             outcome, why = "abstained", result["status"]
+            reason = {"reason_code": result.get("reason_code"), "reason": result.get("reason")}
         elif result["location"] == row["surface"]:
             outcome, why = "correct", ""
         else:
             outcome, why = "wrong", f"said {result['location']}"
         if result is not None and result["status"] == "estimated":
             why = f"{why} ({supporting_frames(detections, folder, label, use_masks)} frames)".strip()
-        outcomes.append({**row, "outcome": outcome, "detail": why})
+        outcomes.append({**row, "outcome": outcome, "detail": why, **reason})
     return outcomes
+
+
+REASON_TEXT = {
+    "object_not_detected": "object never detected (not a surface problem)",
+    "several_objects": "several objects matched the name (not a surface problem)",
+    "no_surface": "no detected surface under the object",
+    "overlapping_surfaces": "several surfaces covered the object at once",
+    "frames_disagree": "frames disagreed on the surface",
+    "seen_too_briefly": "object detected in too few frames (a detection problem, not a surface one)",
+    "surface_lost": "object seen often enough, but one surface was found in too few frames",
+    "outranked": "outranked by another detection",
+    "colour_undecided": "colour check could not choose bed or rug",
+}
+
+
+def abstention_breakdown(outcomes):
+    """Count abstentions by cause, so surface problems can be told apart from object misses."""
+    counts = {}
+    for o in outcomes:
+        if o["outcome"] == "abstained":
+            counts[o.get("reason_code") or "unknown"] = counts.get(o.get("reason_code") or "unknown", 0) + 1
+    return dict(sorted(counts.items(), key=lambda item: -item[1]))
+
+
+def breakdown_lines(results):
+    lines = []
+    for name, outcomes in results.items():
+        counts = abstention_breakdown(outcomes)
+        wrong = sum(o["outcome"] == "wrong" for o in outcomes)
+        parts = [f"{n} {REASON_TEXT.get(code, code)}" for code, n in counts.items()]
+        if wrong:
+            parts.append(f"{wrong} answered with the wrong surface")
+        lines.append(f"- {name}: " + ("; ".join(parts) if parts else "no failures"))
+    return lines
 
 
 def summarize(outcomes):
@@ -179,11 +216,14 @@ def main():
     note = f" Skipped {skipped} on surfaces the detector cannot name." if skipped else ""
     print(f"Placements scored: {len(truth)} ({args.subset}).{note} Thresholds are frozen in pipeline_config.py.\n")
     print(table(results))
+    print("\nWhy placements did not come out right:")
+    print("\n".join(breakdown_lines(results)))
     if args.details:
         for name, outcomes in results.items():
             print(f"\n{name}")
             for o in outcomes:
-                print(f"  {o['clip']} {o['object']:<16} truth={o['surface']:<8} {o['outcome']:<9} {o['detail']}")
+                why = f" - {o['reason']}" if o.get("reason") else ""
+                print(f"  {o['clip']} {o['object']:<16} truth={o['surface']:<8} {o['outcome']:<9} {o['detail']}{why}")
     if args.json:
         args.json.write_text(json.dumps({name: {"summary": summarize(o), "outcomes": o} for name, o in results.items()}, indent=2))
 

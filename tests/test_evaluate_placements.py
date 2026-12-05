@@ -60,3 +60,14 @@ def test_unnameable_surfaces_are_skipped_not_counted_wrong(tmp_path, monkeypatch
     monkeypatch.setattr(ev, "CHECKLISTS", folder)
     rows, skipped = ev.load_truth("all", "IMG_9000_objects.json")
     assert rows == [{"clip": "IMG_9000", "object": "keys", "surface": "desk"}] and skipped == 1
+
+
+def test_abstentions_are_broken_down_by_cause(tmp_path):
+    write_run(tmp_path / "IMG_2133", [[("desk", 0.9)]] * 3)                       # object never detected
+    write_run(tmp_path / "IMG_2134", [ON("desk"), ON("bed")])                      # frames disagree
+    write_run(tmp_path / "IMG_2135", [ON("bed")] * 3)                              # wrong answer
+    truth = [{"clip": f"IMG_{n}", "object": "eyeglasses", "surface": "desk"} for n in (2133, 2134, 2135)]
+    outcomes = ev.score(tmp_path, {"eyeglasses": "glasses"}, truth)
+    assert ev.abstention_breakdown(outcomes) == {"object_not_detected": 1, "frames_disagree": 1}
+    text = "\n".join(ev.breakdown_lines({"synthetic": outcomes}))
+    assert "1 object never detected" in text and "1 answered with the wrong surface" in text

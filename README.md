@@ -24,6 +24,7 @@ Open [Room Memory](http://127.0.0.1:8000). The install command brings in the Pyt
 - [Cross-room and red-bottle-only results](CROSS_ROOM_RESULTS.md)
 - [Final demo walkthrough and side-by-side results](FINAL_DEMO.md)
 - [How placements are scored, and what is not held out](EVALUATION.md)
+- Surface detection can be scored on its own: outline surfaces with `scripts/surface_labeler.html`, then run `python scripts/evaluate_surfaces.py` (steps in [EVALUATION.md](EVALUATION.md))
 - [Original YOLO baselines and later model comparisons](PROJECT_GUIDE.md)
 
 The app runs locally for one user. It can search clips recorded in different rooms and displays the room name when one was provided. The repository includes the six original movement recordings, IMG_2133–IMG_2138. New uploads, generated evidence, model weights, and the SQLite database stay local.

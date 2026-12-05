@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface labeler</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { padding: 14px; overflow: auto; border-right: 1px solid #8884; display: flex; flex-direction: column; gap: 10px; }
+  main { position: relative; overflow: auto; display: grid; place-items: center; padding: 10px; }
+  canvas { max-width: 100%; max-height: calc(100vh - 20px); cursor: crosshair; touch-action: none; }
+  h1 { font-size: 16px; margin: 0; }
+  label, small { font-size: 13px; }
+  small { opacity: .75; line-height: 1.4; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 5px; }
+  button { padding: 6px 8px; cursor: pointer; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .surf { flex: 1 1 45%; border-left: 8px solid var(--c); text-align: left; }
+  .surf[aria-pressed=true] { outline: 2px solid var(--c); font-weight: 600; }
+  ol { margin: 0; padding-left: 20px; font-size: 13px; }
+  li[aria-current=true] { font-weight: 700; }
+  li.done::marker { content: "✓ "; }
+  #shapes li { cursor: default; }
+  #status { font-size: 13px; min-height: 2.4em; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Surface labeler</h1>
+  <small>Outline the desk, bed, dresser and rug wherever they are visible, on a handful of frames per clip
+  (<code>evaluate_surfaces.py --suggest 8 &lt;run folder&gt;</code> lists evenly spaced ones). Outline every
+  visible surface on a frame: an unlabelled surface counts as not visible. Do not copy the detector's boxes.</small>
+
+  <label>Clip name <input type="text" id="clip" placeholder="IMG_2133"></label>
+  <div class="row">
+    <button id="pick">Open frames…</button>
+    <button id="load">Load saved JSON…</button>
+  </div>
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <input type="file" id="json" accept="application/json,.json" hidden>
+
+  <div class="row" id="surfaces"></div>
+  <div class="row">
+    <button id="close">Close shape (Enter)</button>
+    <button id="undo">Undo point (Z)</button>
+  </div>
+  <div class="row">
+    <button id="prev">← Prev</button>
+    <button id="next">Next →</button>
+  </div>
+  <div><b>Shapes on this frame</b><ol id="shapes"></ol></div>
+  <div><b>Frames</b><ol id="frames"></ol></div>
+  <button id="save"><b>Save JSON</b></button>
+  <div id="status" role="status"></div>
+  <small>Click to add points, Enter or a click on the first point closes the shape. Keys 1–4 pick a surface,
+  Backspace removes the last shape, ← → change frame.</small>
+</aside>
+<main><canvas id="canvas" width="800" height="500"></canvas></main>
+
+<script>
+const SURFACES = [["desk", "#e69f00"], ["bed", "#0072b2"], ["dresser", "#009e73"], ["rug", "#cc79a7"]];
+const frames = [];            // {name, width, height, image, regions: [{surface, polygon}]}
+let current = 0, active = "desk", draft = [];
+const $ = id => document.getElementById(id);
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+const colour = s => SURFACES.find(x => x[0] === s)[1];
+
+SURFACES.forEach(([name, c], i) => {
+  const b = document.createElement("button");
+  b.className = "surf"; b.style.setProperty("--c", c); b.textContent = `${i + 1} ${name}`;
+  b.onclick = () => choose(name); b.dataset.name = name; $("surfaces").append(b);
+});
+function choose(name) {
+  active = name; draft = [];
+  document.querySelectorAll(".surf").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === name));
+  draw();
+}
+const say = text => $("status").textContent = text;
+
+$("pick").onclick = () => $("files").click();
+$("load").onclick = () => $("json").click();
+$("files").onchange = async event => {
+  const files = [...event.target.files].sort((a, b) => a.name.localeCompare(b.name));
+  for (const file of files) {
+    const image = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = URL.createObjectURL(file); });
+    const known = frames.find(f => f.name === file.name);
+    if (known) { known.image = image; known.width = image.naturalWidth; known.height = image.naturalHeight; continue; }
+    frames.push({name: file.name, width: image.naturalWidth, height: image.naturalHeight, image, regions: []});
+  }
+  frames.sort((a, b) => a.name.localeCompare(b.name));
+  go(0); say(`${frames.length} frame(s) loaded.`);
+};
+$("json").onchange = async event => {
+  const data = JSON.parse(await event.target.files[0].text());
+  $("clip").value = data.clip || $("clip").value;
+  for (const [name, saved] of Object.entries(data.frames || {})) {
+    let frame = frames.find(f => f.name === name);
+    if (frame) frame.regions = saved.regions;
+    else frames.push({name, width: saved.width, height: saved.height, image: null, regions: saved.regions});
+  }
+  say("Outlines loaded. Open the matching frames to see them on the picture.");
+  go(current);
+};
+
+function go(i) {
+  if (!frames.length) return;
+  current = (i + frames.length) % frames.length; draft = []; render();
+}
+function render() {
+  const f = frames[current];
+  canvas.width = f.width; canvas.height = f.height;
+  draw();
+  $("frames").innerHTML = "";
+  frames.forEach((fr, i) => {
+    const li = document.createElement("li"); li.textContent = `${fr.name} (${fr.regions.length})`;
+    if (fr.regions.length) li.className = "done";
+    if (i === current) li.setAttribute("aria-current", "true");
+    li.onclick = () => go(i); li.style.cursor = "pointer"; $("frames").append(li);
+  });
+  $("shapes").innerHTML = "";
+  f.regions.forEach((r, i) => {
+    const li = document.createElement("li"); li.textContent = `${r.surface} (${r.polygon.length} points) `;
+    const x = document.createElement("button"); x.textContent = "remove";
+    x.onclick = () => { f.regions.splice(i, 1); render(); }; li.append(x); $("shapes").append(li);
+  });
+}
+function path(points, close) {
+  ctx.beginPath(); points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (close) ctx.closePath();
+}
+function draw() {
+  const f = frames[current];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!f) { ctx.fillStyle = "#8886"; ctx.fillRect(0, 0, canvas.width, canvas.height); return; }
+  if (f.image) ctx.drawImage(f.image, 0, 0);
+  const lw = Math.max(2, f.width / 320);
+  for (const r of f.regions) {
+    path(r.polygon, true); ctx.fillStyle = colour(r.surface) + "55"; ctx.fill();
+    ctx.strokeStyle = colour(r.surface); ctx.lineWidth = lw; ctx.stroke();
+  }
+  if (draft.length) {
+    path(draft, false); ctx.strokeStyle = colour(active); ctx.lineWidth = lw; ctx.stroke();
+    draft.forEach(([x, y], i) => { ctx.beginPath(); ctx.arc(x, y, lw * (i ? 1.6 : 3), 0, 7); ctx.fillStyle = colour(active); ctx.fill(); });
+  }
+}
+function closeShape() {
+  if (draft.length < 3) { say("A shape needs at least 3 points."); return; }
+  frames[current].regions.push({surface: active, polygon: draft.map(p => p.map(Math.round))});
+  draft = []; render(); say("Shape added.");
+}
+canvas.addEventListener("pointerdown", event => {
+  const f = frames[current]; if (!f) return;
+  const rect = canvas.getBoundingClientRect();
+  const point = [(event.clientX - rect.left) * f.width / rect.width, (event.clientY - rect.top) * f.height / rect.height];
+  if (draft.length >= 3 && Math.hypot(point[0] - draft[0][0], point[1] - draft[0][1]) < f.width / 40) return closeShape();
+  draft.push(point); draw();
+});
+$("close").onclick = closeShape;
+$("undo").onclick = () => { draft.pop(); draw(); };
+$("prev").onclick = () => go(current - 1);
+$("next").onclick = () => go(current + 1);
+document.addEventListener("keydown", event => {
+  if (event.target.tagName === "INPUT") return;
+  if (event.key === "Enter") closeShape();
+  else if (event.key === "z" || event.key === "Z") { draft.pop(); draw(); }
+  else if (event.key === "Backspace") { frames[current]?.regions.pop(); render(); }
+  else if (event.key === "ArrowRight") go(current + 1);
+  else if (event.key === "ArrowLeft") go(current - 1);
+  else if (SURFACES[+event.key - 1]) choose(SURFACES[+event.key - 1][0]);
+});
+$("save").onclick = () => {
+  const clip = $("clip").value.trim();
+  if (!clip) return say("Enter the clip name first (for example IMG_2133).");
+  const out = {clip, frames: {}};
+  for (const f of frames) if (f.regions.length) out.frames[f.name] = {width: f.width, height: f.height, regions: f.regions};
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: "application/json"}));
+  link.download = `${clip}.json`; link.click();
+  say(`Saved ${Object.keys(out.frames).length} frame(s). Put ${clip}.json in data/surface_labels/.`);
+};
+choose("desk"); draw();
+</script>
+</body>
+</html>

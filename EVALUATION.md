@@ -42,6 +42,31 @@ The 10/29 and 13/29 figures in the README reproduce exactly. What the README did
 
 **Why a simple abstention rule does not help.** The obvious fix is to abstain when few frames agree. It does not work here: the wrong answers were supported by 3 to 6 frames, the same range as the correct ones (2 to 6). The surface detector is confidently wrong in a consistent way, so the remedies are better surface evidence (the existing `--surface-references` option, or a floor prompt) and the **Confirm or correct the location** step, not a threshold. I did not tune any threshold against this result.
 
+## Why placements fail, split by cause
+
+`evaluate_placements.py` prints, under the results table, what stopped each abstention. Each reason is also stored on the placement (`reason_code`, `reason`, and the per-surface frame counts in `surface_votes`). It never changes an answer.
+
+| Reason | Whose problem |
+|---|---|
+| `object_not_detected`, `several_objects`, `seen_too_briefly` | the object detector, not the surface |
+| `no_surface`, `overlapping_surfaces`, `colour_undecided`, `frames_disagree`, `surface_lost` | surface evidence |
+| `outranked` | a competing detection of another object |
+
+On the 29 placements with simpler prompts, 19 did not come out right: 10 were object-detection problems (7 never detected, 3 detected in under two frames), and 9 were surface problems (3 wrong answers, 2 disagreeing frames, 4 where the object was seen often enough but one surface was found in too few frames). So surface detection is about half of the failures, not most of them. Better surface evidence cannot recover the other half.
+
+## Scoring the surface detector on its own
+
+The placement table can only test a surface when a verified object sits on it, so it has few data points and cannot tell a missed surface from a missed object. `scripts/evaluate_surfaces.py` compares the detector's desk, bed, dresser and rug regions with outlines you draw by hand, frame by frame.
+
+1. List evenly spaced frames to outline (about 8 per clip, across at least three clips):
+   `.venv/bin/python scripts/evaluate_surfaces.py --suggest 8 data/outputs/movement-yoloe-simple/IMG_2133`
+2. Open `scripts/surface_labeler.html` in a browser, enter the clip name, open those frame images, and outline every visible surface (keys 1-4 choose desk, bed, dresser, rug). Save the JSON into `data/surface_labels/`.
+   Outline all visible surfaces on a frame, because a surface you leave out counts as not visible. Do not start from the detector's boxes: that copies its mistakes into the answer key.
+3. Score:
+   `.venv/bin/python scripts/evaluate_surfaces.py --details`
+
+For each surface it reports how many outlines were found (a detection of the same label with IoU of at least 0.5, with a Wilson interval), the mean IoU, how many were **mistaken for another surface** (for example the rug detected as `bed`), how many were missed entirely, and how many detections matched nothing you outlined. Masks are used when the run saved polygons, boxes otherwise. Use it to compare surface changes before trying them on placements, and keep a separate set of frames for the final number so you are not tuning on what you report.
+
 ## What is and is not held out
 
 None of these numbers is a held-out result. The thresholds in `pipeline_config.py` were chosen while looking at these clips and the cross-room clips (IMG_2367–IMG_2370), and the prompt wording was changed after seeing the first YOLOE run. All 39 placements come from the same six clips, from one person's rooms, so the figures describe this footage rather than rooms in general.

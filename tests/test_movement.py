@@ -54,3 +54,36 @@ def test_ordered_moves_retain_evidence_and_skip_uncertain_clips(tmp_path):
     assert (move["from"], move["to"]) == ("desk", "bed")
     assert move["before"]["frame"] == str(folders[0] / "frames/frame_000001.jpg")
     assert move["after"]["frame"] == str(folders[4] / "frames/frame_000001.jpg")
+
+
+def _detections(frames, box_for):
+    return [{"label": label, "xyxy": box_for(label), "confidence": 0.9, "source_frame_index": i,
+             "timestamp_seconds": i / 2}
+            for i, labels in enumerate(frames) for label in labels]
+
+
+def _box(label):
+    return [5, 5, 8, 8] if label == "keys" else {"desk": [0, 0, 20, 20], "bed": [0, 0, 20, 20], "rug": [30, 30, 50, 50]}[label]
+
+
+def test_uncertain_placements_say_why(tmp_path):
+    def why(frames):
+        result = estimate_placement(_detections(frames, _box), tmp_path, "keys", {"desk", "bed", "rug"})
+        return result["status"], result.get("reason_code")
+
+    # Disagreeing frames, a single supporting frame, a surface that is never under the object,
+    # two surfaces claiming it at once, and an object seen only once.
+    assert why([["keys", "desk"], ["keys", "bed"]]) == ("location uncertain", "frames_disagree")
+    assert why([["keys", "desk"], ["keys"], ["keys"]]) == ("location uncertain", "surface_lost")
+    assert why([["keys", "rug"], ["keys", "rug"]]) == ("location uncertain", "no_surface")
+    assert why([["keys", "desk", "bed"], ["keys", "desk", "bed"]]) == ("location uncertain", "overlapping_surfaces")
+    assert why([["keys", "desk"]]) == ("location uncertain", "seen_too_briefly")
+    assert why([["desk"]]) == ("object unseen", "object_not_detected")
+    assert why([["keys", "keys", "desk"], ["keys", "desk"]])[0] == "multiple matching objects"
+
+
+def test_reason_does_not_change_the_answer(tmp_path):
+    answer = estimate_placement(_detections([["keys", "desk"]] * 2, _box), tmp_path, "keys", {"desk"})
+    assert answer["status"] == "estimated" and answer["location"] == "desk" and "reason" not in answer
+    vote_counts = estimate_placement(_detections([["keys", "desk"], ["keys", "bed"]], _box), tmp_path, "keys", {"desk", "bed"})
+    assert vote_counts["surface_votes"] == {"desk": 1, "bed": 1}

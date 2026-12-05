@@ -63,22 +63,35 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=MIN_D
     strongest_vote = defaultdict(float)
     seen = False
     ambiguous = False
+    # Why a clip ends up uncertain: kept so the evaluation and the app can say so.
+    no_surface = 0          # frames where no surface box/mask covered the object
+    overlapping = set()     # surface sets that claimed the same object at once
+    undecided = 0           # colour check could not choose between bed and rug
+    object_frames = 0       # frames where the object itself was detected
     for index, items in sorted(frames.items()):
         objects = [item for item in items if item["label"].casefold() == query.casefold()]
         if not objects:
             continue
         seen = True
+        object_frames += 1
         multiple = len(objects) > 1
         ambiguous |= multiple
         frame = Path(folder) / "frames" / f"frame_{index:06d}.jpg"
         for obj in objects:
             matches = supporting_surfaces(items, obj, surfaces, use_masks)
+            covered = bool(matches)
             if surface_references and matches and matches <= REFERENCE_SURFACES:
                 # The surrounding color cannot validate the object's identity.
                 if obj["confidence"] < max(SURFACE_REFERENCE_MIN_CONFIDENCE, min_confidence):
+                    undecided += 1
                     continue
                 label = surface_references.classify(frame, obj["xyxy"])
                 matches = {label} if label in surfaces else set()
+                undecided += not matches
+            elif not covered:
+                no_surface += 1
+            if len(matches) > 1:
+                overlapping.add(tuple(sorted(matches)))
             if len(matches) != 1:
                 continue
             surface = matches.pop()
@@ -91,6 +104,7 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=MIN_D
                 "seconds": obj["timestamp_seconds"], "object_box": obj["xyxy"],
                 "source_frame_index": index,
             })
+    stronger_conflict = False
     if len(votes) == 1:
         surface, evidence = next(iter(votes.items()))
         stronger_conflict = any(other != surface and confidence > strongest_vote[surface]
@@ -99,8 +113,46 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=MIN_D
             return {"status": "estimated", "location": surface, "evidence": evidence[-1],
                     "supporting_frames": len(evidence)}
     if ambiguous:
-        return {"status": "multiple matching objects"}
-    return {"status": "location uncertain" if seen else "object unseen"}
+        return {"status": "multiple matching objects", "reason_code": "several_objects",
+                "reason": "more than one object matched the name in a frame"}
+    if not seen:
+        return {"status": "object unseen", "reason_code": "object_not_detected",
+                "reason": "the object was never detected in this recording"}
+    code, reason = uncertainty_reason(votes, stronger_conflict, overlapping, undecided, no_surface, object_frames)
+    return {"status": "location uncertain", "reason_code": code, "reason": reason,
+            "surface_votes": {name: len(evidence) for name, evidence in votes.items()}}
+
+
+def uncertainty_reason(votes, stronger_conflict, overlapping, undecided, no_surface, object_frames):
+    """Name the main reason a detected object could not be placed.
+
+    Codes, first one that applies wins:
+      frames_disagree      frames named different surfaces
+      seen_too_briefly     the object itself was detected in too few frames (a detection problem)
+      outranked            a more confident detection of another object elsewhere won
+      surface_lost         the object was seen often enough, but one surface was found in too few frames
+      overlapping_surfaces several surfaces covered the object at once
+      colour_undecided     the bed/rug colour check could not choose
+      no_surface           no detected surface sat under the object
+    """
+    counts = {name: len(evidence) for name, evidence in votes.items()}
+    if len(counts) > 1:
+        detail = " vs ".join(f"{name} ({n})" for name, n in sorted(counts.items(), key=lambda kv: -kv[1]))
+        return "frames_disagree", f"frames disagree on the surface: {detail}"
+    if object_frames < MIN_SUPPORTING_FRAMES:
+        return "seen_too_briefly", f"the object was detected in only {object_frames} frame{'s' * (object_frames != 1)}"
+    if counts and stronger_conflict:
+        return "outranked", "a more confident detection of another object elsewhere outranked it"
+    if counts:
+        (name, n), = counts.items()
+        return "surface_lost", (f"seen in {object_frames} frames but only {n} had {name} under it "
+                                f"(needs {MIN_SUPPORTING_FRAMES})")
+    if overlapping:
+        names = " / ".join(" + ".join(group) for group in sorted(overlapping))
+        return "overlapping_surfaces", f"several surfaces cover it at once ({names})"
+    if undecided:
+        return "colour_undecided", "the colour check could not choose between the bed and the rug"
+    return "no_surface", f"seen in {object_frames} frames but no detected surface sits under it"
 
 
 def movement_history(folders, query, surfaces):
