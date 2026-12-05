@@ -104,3 +104,24 @@ def test_floor_yields_to_bed_and_rug_but_not_to_a_desk(tmp_path):
     both = answer("desk", ["floor"])                                     # a desk box over the floor: no silent pick
     assert both["status"] == "location uncertain" and both["reason_code"] == "overlapping_surfaces"
     assert "desk + floor" in both["reason"]
+
+
+def test_a_stray_floor_frame_cannot_veto_other_surfaces(tmp_path):
+    big = [0, 0, 100, 100]
+
+    def estimate(frames):
+        dets = []
+        for i, labels in enumerate(frames):
+            for label in labels:
+                box = [5, 5, 8, 8] if label == "keys" else big
+                dets.append({"label": label, "xyxy": box, "confidence": 0.9,
+                             "source_frame_index": i, "timestamp_seconds": i / 2})
+        return estimate_placement(dets, tmp_path, "keys", {"desk", "floor"})
+
+    # keys have two frames on the desk and one where only the floor box covers them.
+    assert estimate([["keys", "desk"], ["keys", "desk"], ["keys", "floor"]])["location"] == "desk"
+    # floor alone still answers.
+    assert estimate([["keys", "floor"]] * 2)["location"] == "floor"
+    # one desk frame is still too few, so the clip abstains rather than trusting floor.
+    result = estimate([["keys", "desk"], ["keys", "floor"], ["keys", "floor"]])
+    assert result["status"] == "location uncertain"

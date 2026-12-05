@@ -111,6 +111,10 @@ def estimate_placement(detections, folder, query, surfaces, min_confidence=MIN_D
                 "seconds": obj["timestamp_seconds"], "object_box": obj["xyxy"],
                 "source_frame_index": index,
             })
+    if "floor" in votes and len(votes) > 1:
+        # Floor is the weakest evidence: a lone frame where only the floor box covered the object
+        # must not veto a surface that other frames chose. It counts only when nothing else voted.
+        del votes["floor"]
     stronger_conflict = False
     if len(votes) == 1:
         surface, evidence = next(iter(votes.items()))

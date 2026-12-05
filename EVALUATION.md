@@ -60,6 +60,7 @@ On the 29 placements with simpler prompts, 19 did not come out right: 10 were ob
 
 - Floor yields to the bed and the rug (`FLOOR_YIELDS_TO` in `pipeline_config.py`): a floor box that also covers an object on either is not a competing answer.
 - Against a desk or a dresser it does not yield. When both boxes cover the object the placement abstains (`overlapping_surfaces`) instead of silently choosing the desk. So the expected gain is fewer wrong answers and some placements on the floor answered correctly, not more answers overall.
+- Floor is a last resort across the whole clip: if any other surface received a vote, floor votes are discarded. Without this, one frame where only a floor box covered the object cost two correct answers in the first floor run (29 placements: 10 correct became 9; 39 placements: 16 became 14). That rule was added after seeing that result, so the figures below are tuned on these clips.
 - Saved runs made before this change have no floor detections, so their scores are unchanged.
 
 To measure it, run the same prompts plus `floor` and score them next to the old run:
