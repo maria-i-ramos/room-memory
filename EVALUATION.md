@@ -54,6 +54,26 @@ The 10/29 and 13/29 figures in the README reproduce exactly. What the README did
 
 On the 29 placements with simpler prompts, 19 did not come out right: 10 were object-detection problems (7 never detected, 3 detected in under two frames), and 9 were surface problems (3 wrong answers, 2 disagreeing frames, 4 where the object was seen often enough but one surface was found in too few frames). So surface detection is about half of the failures, not most of them. Better surface evidence cannot recover the other half.
 
+## YOLOE objects with SAM 3 surfaces
+
+`scripts/merge_runs.py` combines two saved runs without detecting anything again, taking objects from one and desk, bed, dresser and rug from the other. `run_baseline.py --surface-model sam3.pt` does the same for a new clip in one command: YOLOE is asked for objects only, then SAM 3 runs on every sampled frame for the surface prompts only. SAM 3 has to see every frame because the placement test compares boxes frame by frame and the camera moves.
+
+```bash
+python scripts/merge_runs.py data/outputs/movement-yoloe-simple data/outputs/movement-sam3 data/outputs/movement-hybrid
+python scripts/evaluate_placements.py --subset all
+```
+
+| Placements | Method | Correct | Wrong | Abstained | Precision when it answers (95% CI) |
+|---|---|---:|---:|---:|---|
+| 29 | YOLOE alone | 10 | 3 | 16 | 77% (50%–92%) of 13 |
+| 29 | YOLOE objects + SAM 3 surfaces | 10 | 1 | 18 | 91% (62%–98%) of 11 |
+| 29 | SAM 3 alone | 13 | 0 | 16 | 100% (77%–100%) of 13 |
+| 39 | YOLOE alone | 16 | 3 | 20 | 84% (62%–94%) of 19 |
+| 39 | YOLOE objects + SAM 3 surfaces | 16 | 1 | 22 | 94% (73%–99%) of 17 |
+| 39 | SAM 3 alone | 20 | 0 | 19 | 100% (84%–100%) of 20 |
+
+What it shows: SAM 3's surfaces remove two of YOLOE's three wrong answers (the rug placements) and turn two or three answers into abstentions, mostly because frames disagreed on the surface. It does not add correct answers, and SAM 3 alone still scores best. The intervals overlap heavily, all of it is on the clips the settings were chosen on, and the saved SAM 3 run used 11 prompts, so the timing of a surfaces-only run (four prompts) has not been measured.
+
 ## The floor surface
 
 `floor` is now a detector prompt and a surface the search can name, because objects lying on the carpet were being claimed by a desk box. It is a deliberately cautious fix:

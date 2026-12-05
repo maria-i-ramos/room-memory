@@ -9,7 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from visual_memory.video import inspect_video
 from visual_memory.frames import extract_frames
-from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL, room_prompts
+from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL, ITEM_PROMPTS, SURFACES, room_prompts
+from visual_memory.hybrid import is_surface, merge_surface_detections
 from visual_memory.detect import checklist_prompts, detect_objects
 
 
@@ -26,6 +27,11 @@ def main():
     parser.add_argument("--prompt", action="append", help="Override object and surface prompts (repeatable)")
     parser.add_argument("--include-bottle-candidates", action="store_true",
                         help="Include the generic YOLOE bottle label for identity matching")
+    parser.add_argument("--surface-model", metavar="SAM3_CHECKPOINT",
+                        help="Take desk/bed/dresser/rug from this SAM 3 checkpoint and everything else from --model. "
+                             "Slow: SAM 3 runs on every frame, but only for the surface prompts.")
+    parser.add_argument("--surface-prompt", action="append",
+                        help="Surface prompts for --surface-model (default: desk, bed, dresser, rug)")
     parser.add_argument("--device", help="Inference device, e.g. cpu or mps")
     parser.add_argument("--skip-detection", action="store_true")
     args = parser.parse_args()
@@ -49,6 +55,19 @@ def main():
             if not Path(args.model).is_file():
                 parser.error(f"Missing SAM 3 checkpoint: {args.model}. See START_HERE.md.")
 
+    surface_prompts = None
+    if args.surface_model:
+        if args.skip_detection:
+            parser.error("--surface-model needs detection; drop --skip-detection.")
+        if not Path(args.surface_model).is_file():
+            parser.error(f"Missing SAM 3 checkpoint: {args.surface_model}. See START_HERE.md.")
+        surface_prompts = args.surface_prompt or sorted(SURFACES - {"floor"})
+        # The surface detector owns the surfaces, so the object model is only asked for objects.
+        if uses_yoloe:
+            prompts = [p for p in (prompts or room_prompts(args.include_bottle_candidates)) if p not in SURFACES]
+    elif args.surface_prompt:
+        parser.error("--surface-prompt only applies with --surface-model.")
+
     output_folder = Path(args.out)
     output_folder.mkdir(parents=True, exist_ok=True)
 
@@ -71,6 +90,14 @@ def main():
     start = time.perf_counter()
     detections = detect_objects(frames, frames_folder, model_name=args.model, prompts=prompts, device=args.device)
     seconds = time.perf_counter() - start
+    surface_seconds = None
+    if args.surface_model:
+        print("Step 3b: Looking for surfaces using", args.surface_model, "...")
+        start = time.perf_counter()
+        surfaces = detect_objects(frames, frames_folder, model_name=args.surface_model,
+                                  prompts=surface_prompts, device=args.device)
+        surface_seconds = round(time.perf_counter() - start, 2)
+        detections = merge_surface_detections(detections, surfaces)
     save_json(output_folder / "detections.json", detections)
 
     results = {
@@ -82,6 +109,9 @@ def main():
         "device": args.device or "auto",
         "prompts": prompts if uses_prompts else None,
     }
+    if args.surface_model:
+        results.update({"surface_model": args.surface_model, "surface_prompts": surface_prompts,
+                        "surface_seconds": surface_seconds})
     if uses_sam:
         results.update({"prompt_batch_size": 1, "cached_image_features": True, "attention_weights": False})
     save_json(output_folder / "summary.json", results)

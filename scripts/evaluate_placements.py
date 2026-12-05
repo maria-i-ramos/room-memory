@@ -45,6 +45,8 @@ METHODS = {
     "sam3": ("data/outputs/movement-sam3", {}),
     # The same prompts plus "floor"; create it with the command in EVALUATION.md.
     "yoloe-simple-prompts + floor": ("data/outputs/movement-yoloe-floor", SIMPLE_PROMPTS),
+    # Objects from the YOLOE run and surfaces from the SAM 3 run; create it with scripts/merge_runs.py.
+    "yoloe objects + sam3 surfaces": ("data/outputs/movement-hybrid", SIMPLE_PROMPTS),
     # Saved with segmentation polygons, so --masks can test mask-based surface support.
     "yoloe-simple-prompts (mask run)": ("data/outputs/movement-yoloe-masks", SIMPLE_PROMPTS),
 }
