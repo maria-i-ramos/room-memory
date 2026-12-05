@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ query ~ ' · ' if query else '' }}Room Memory</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f4f1ea; --card: #fffdf8; --ink: #1d2620; --ink-2: #4d5a52; --ink-3: #7c877f;
+    --line: #e2ded3; --line-2: #cfcabd;
+    --green: #2c6a50; --green-soft: #e3eee6; --green-ink: #1f4d3a;
+    --amber: #a8650f; --amber-soft: #f8ecd6; --amber-line: #e8c98f;
+    --gray-soft: #ecebe6; --frame: #1b201d;
+    --radius: 16px; --shadow: 0 1px 2px rgb(29 38 32 / .05), 0 8px 24px -12px rgb(29 38 32 / .18);
+    font: 15px/1.5 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink); background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; }
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  ul { list-style: none; padding: 0; }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  img { display: block; }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: .85rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .6rem 1.05rem;
+         border-radius: 999px; border: 1px solid transparent; background: var(--green); color: #fff;
+         font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1.2; transition: background .15s, border-color .15s; }
+  .btn:hover { background: var(--green-ink); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
+  .btn.ghost:hover { background: var(--card); border-color: var(--ink-3); }
+  .btn.quiet { background: transparent; color: var(--green-ink); padding-inline: .2rem; border: 0; font-weight: 600; }
+  .btn.quiet:hover { text-decoration: underline; }
+  .btn.amber { background: var(--amber); } .btn.amber:hover { background: #8a520b; }
+  .btn svg { width: 1.05em; height: 1.05em; }
+  :focus-visible { outline: 3px solid #7fb39a; outline-offset: 2px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); background: rgb(244 241 234 / .9); backdrop-filter: blur(8px);
+           position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; gap: 1rem; padding-block: .8rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; margin-right: auto; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--green); color: #fff; display: grid; place-items: center; }
+  .brand-mark svg { width: 18px; height: 18px; }
+  .brand strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
+  .queue-pill { display: none; align-items: center; gap: .45rem; padding: .3rem .7rem; border-radius: 999px;
+                background: var(--amber-soft); color: var(--amber); font-size: .85rem; font-weight: 600; cursor: pointer; border: 0; }
+  .queue-pill.on { display: inline-flex; }
+  .spinner { width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Search */
+  .search-zone { padding: 2.4rem 0 1.6rem; }
+  .search-zone h1 { font-size: clamp(1.9rem, 4.5vw, 2.7rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 1.1rem; }
+  .search-bar { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--line-2);
+                border-radius: 999px; padding: .35rem .35rem .35rem 1.1rem; box-shadow: var(--shadow); max-width: 720px; }
+  .search-bar:focus-within { border-color: var(--green); box-shadow: 0 0 0 4px rgb(44 106 80 / .14), var(--shadow); }
+  .search-bar svg { width: 20px; height: 20px; color: var(--ink-3); flex: none; }
+  .search-bar input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .55rem 0; font-size: 1.05rem; outline: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; max-width: 820px; }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .32rem .75rem; border-radius: 999px; border: 1px solid var(--line-2);
+          background: var(--card); text-decoration: none; font-size: .88rem; color: var(--ink-2); }
+  .chip:hover { border-color: var(--green); color: var(--green-ink); }
+  .chip.named { background: var(--green-soft); border-color: transparent; color: var(--green-ink); font-weight: 600; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip svg { width: 13px; height: 13px; }
+
+  /* Toasts */
+  .toasts { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); display: grid; gap: .5rem; z-index: 50; width: min(480px, 100% - 2rem); }
+  .toast { display: flex; align-items: center; gap: .7rem; padding: .75rem 1rem; border-radius: 12px; background: var(--ink); color: #fff;
+           box-shadow: 0 12px 30px -10px rgb(0 0 0 / .4); animation: rise .3s ease-out; }
+  .toast button { margin-left: auto; background: none; border: 0; color: #fff; opacity: .7; cursor: pointer; font-size: 1.1rem; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Status badges */
+  .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700;
+           letter-spacing: .01em; white-space: nowrap; }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .badge.confirmed { background: var(--green-soft); color: var(--green); }
+  .badge.estimated { background: #e6eef4; color: #2f5d84; }
+  .badge.review { background: var(--amber-soft); color: var(--amber); }
+  .badge.uncertain { background: var(--gray-soft); color: var(--ink-2); }
+
+  /* Results layout */
+  .results { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; padding-bottom: 4rem; }
+  .stack { display: grid; gap: 1.25rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+  .sighting { scroll-margin-top: 90px; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; overflow: hidden; }
+  .frame { position: relative; background: var(--frame); display: grid; place-items: center; min-height: 300px; cursor: zoom-in; border: 0; padding: 0; }
+  .frame img { width: 100%; height: 100%; max-height: 440px; object-fit: contain; }
+  .frame .zoom { position: absolute; right: .6rem; bottom: .6rem; background: rgb(0 0 0 / .55); color: #fff; border-radius: 999px;
+                 padding: .25rem .6rem; font-size: .75rem; display: flex; gap: .3rem; align-items: center; }
+  .frame .zoom svg { width: 12px; height: 12px; }
+  .sighting-body { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+  .answer-line { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+  .answer-line .where { color: var(--green); }
+  .answer-room { font-size: 1.05rem; color: var(--ink-2); margin-top: .2rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .87rem; color: var(--ink-2); }
+  .meta span { display: inline-flex; align-items: center; gap: .3rem; }
+  .meta svg { width: 14px; height: 14px; color: var(--ink-3); }
+  .closeup { display: flex; gap: .8rem; align-items: center; padding: .6rem; border-radius: 12px; background: var(--paper); }
+  .closeup img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: auto; padding-top: .4rem; }
+
+  .sighting.review { border-color: var(--amber-line); }
+  .sighting.review .sighting-body { background: linear-gradient(180deg, #fffaf0, var(--card) 60%); }
+  .review-q { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+  .similarity { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: var(--ink-2); }
+  .meter { flex: 1; max-width: 160px; height: 6px; background: var(--gray-soft); border-radius: 99px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--amber); border-radius: inherit; }
+
+  .callout { padding: .7rem .9rem; border-radius: 12px; background: var(--amber-soft); border: 1px solid var(--amber-line);
+             color: #6b4309; font-size: .9rem; }
+  .thumbs { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .thumb { position: relative; width: 74px; height: 74px; padding: 0; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden;
+           background: var(--frame); cursor: zoom-in; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb span { position: absolute; left: 4px; bottom: 4px; background: rgb(0 0 0 / .6); color: #fff; font-size: .7rem; padding: 0 .35rem; border-radius: 99px; }
+  .thumb:hover { border-color: var(--green); }
+
+  /* Disclosure panels */
+  details.panel { border-top: 1px solid var(--line); padding-top: .7rem; }
+  details.panel > summary { cursor: pointer; list-style: none; font-weight: 600; color: var(--green-ink); display: flex; align-items: center; gap: .4rem; font-size: .92rem; }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "›"; font-size: 1.2em; line-height: 1; transition: transform .15s; display: inline-block; width: .7em; }
+  details.panel[open] > summary::before { transform: rotate(90deg); }
+  details.panel form { margin-top: .8rem; display: grid; gap: .7rem; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; font-size: .9rem; margin-bottom: .5rem; }
+  .segmented { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .segmented label { cursor: pointer; }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented span { display: inline-block; padding: .4rem .85rem; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; font-size: .9rem; }
+  .segmented input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+  .segmented input:focus-visible + span { outline: 3px solid #7fb39a; outline-offset: 2px; }
+  .field { display: grid; gap: .35rem; }
+  .field > label { font-weight: 600; font-size: .9rem; }
+  .input { width: 100%; padding: .6rem .75rem; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; }
+  .input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgb(44 106 80 / .15); }
+  .input[readonly] { background: var(--paper); color: var(--ink-2); }
+  .hint { font-size: .83rem; color: var(--ink-2); }
+
+  /* Timeline */
+  .side { position: sticky; top: 78px; }
+  .side-head { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 1.2rem .6rem; }
+  .side-head h2 { font-size: 1rem; }
+  .timeline { padding: .2rem .6rem .8rem; max-height: calc(100vh - 170px); overflow: auto; }
+  .timeline li { position: relative; }
+  .timeline li + li::before { content: ""; position: absolute; left: 41px; top: -9px; height: 14px; border-left: 2px dotted var(--line-2); }
+  .tl-item { display: grid; grid-template-columns: 56px 1fr; gap: .75rem; align-items: center; padding: .55rem .6rem; border-radius: 12px;
+             text-decoration: none; transition: background .12s; }
+  .tl-item:hover { background: var(--paper); }
+  .tl-item[aria-current="true"] { background: var(--green-soft); }
+  .tl-thumb { width: 56px; height: 56px; border-radius: 10px; background: #fff; border: 1px solid var(--line); object-fit: contain; }
+  .tl-item.is-review .tl-thumb { border-color: var(--amber-line); box-shadow: 0 0 0 2px var(--amber-soft); }
+  .tl-text { min-width: 0; display: grid; gap: .15rem; }
+  .tl-top { display: flex; align-items: center; gap: .5rem; }
+  .tl-title { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-text small { color: var(--ink-3); font-size: .78rem; }
+  .tl-item .badge { font-size: .7rem; padding: .12rem .45rem; }
+
+  .empty { padding: 2.5rem; text-align: center; display: grid; gap: .6rem; justify-items: center; }
+  .empty svg { width: 40px; height: 40px; color: var(--ink-3); }
+  .scope { font-size: .9rem; color: var(--ink-2); }
+  .scope a { color: var(--green-ink); font-weight: 600; margin-left: .4rem; }
+
+  /* Overview */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: .4rem 0 1rem; }
+  .section-head h2 { font-size: 1.15rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; padding-bottom: 4rem; }
+  .item-card { display: grid; grid-template-columns: 72px 1fr; gap: .9rem; padding: .9rem; text-decoration: none; align-items: center;
+               transition: transform .15s, border-color .15s; }
+  .item-card:hover { transform: translateY(-2px); border-color: var(--line-2); }
+  .item-card img, .item-card .ph { width: 72px; height: 72px; border-radius: 12px; object-fit: contain; background: var(--paper); border: 1px solid var(--line); }
+  .item-card .ph { display: grid; place-items: center; color: var(--ink-3); }
+  .item-card .ph svg { width: 26px; height: 26px; }
+  .item-card h3 { font-size: 1rem; display: flex; gap: .4rem; align-items: center; }
+  .item-card p { font-size: .87rem; color: var(--ink-2); }
+  .item-card .where { color: var(--ink); font-weight: 600; }
+  .item-card.unseen { box-shadow: none; background: transparent; border-style: dashed; }
+
+  /* Dialogs */
+  dialog { border: 0; padding: 0; border-radius: 20px; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .45); background: var(--card); color: var(--ink); }
+  dialog::backdrop { background: rgb(20 26 22 / .55); backdrop-filter: blur(3px); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 1.4rem .4rem; }
+  .dlg-head h2 { font-size: 1.25rem; }
+  .x { background: none; border: 0; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.3rem; color: var(--ink-2); }
+  .x:hover { background: var(--paper); }
+  #upload-dialog { width: min(560px, 100% - 2rem); }
+  #upload-dialog form { padding: .6rem 1.4rem 1.4rem; display: grid; gap: 1rem; }
+  .drop { position: relative; border: 2px dashed var(--line-2); border-radius: 14px; padding: 1.6rem 1rem; text-align: center; display: grid; gap: .35rem;
+          justify-items: center; background: var(--paper); transition: border-color .15s, background .15s; }
+  .drop.over, .drop:focus-within { border-color: var(--green); background: var(--green-soft); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop svg { width: 30px; height: 30px; color: var(--green); }
+  .drop .file-name { font-weight: 600; color: var(--green-ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .recordings { border-top: 1px solid var(--line); padding: 1rem 1.4rem 1.3rem; }
+  .recordings h3 { font-size: .95rem; margin-bottom: .4rem; }
+  .recordings ul { max-height: 220px; overflow: auto; }
+  .recordings li { display: flex; align-items: center; gap: .7rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .88rem; }
+  .recordings li:first-child { border-top: 0; }
+  .recordings li .rec-name { font-weight: 600; }
+  .recordings li .rec-detail { color: var(--ink-3); font-size: .8rem; overflow-wrap: anywhere; }
+  .recordings li .badge { margin-left: auto; }
+  #lightbox { max-width: 94vw; max-height: 94vh; background: var(--frame); }
+  #lightbox img { max-width: 94vw; max-height: 88vh; object-fit: contain; }
+  #lightbox .x { position: absolute; top: .5rem; right: .5rem; background: rgb(0 0 0 / .5); color: #fff; }
+  #lightbox p { color: #d8ddd9; padding: .6rem 1rem; font-size: .85rem; }
+
+  @media (max-width: 900px) {
+    .results { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .timeline { max-height: none; }
+  }
+  @media (max-width: 620px) {
+    .sighting { grid-template-columns: 1fr; }
+    .frame { min-height: 0; }
+    .frame img { max-height: 360px; }
+    .two { grid-template-columns: 1fr; }
+    header .btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+{% macro place(sighting) -%}
+  {%- if sighting.location == 'rug' %}on the floor (on the rug)
+  {%- elif sighting.location %}on the {{ sighting.location }}
+  {%- endif -%}
+  {%- if sighting.room %}{% if sighting.location %} {% endif %}in {{ sighting.room }}{% endif -%}
+{%- endmacro %}
+{% macro surface_name(sighting) -%}
+  {%- if sighting.location == 'rug' %}On the floor{% elif sighting.location %}On the {{ sighting.location }}{% else %}Spotted{% endif -%}
+{%- endmacro %}
+{% macro badge(sighting) -%}
+  {%- if sighting.identity_status == 'review' %}<span class="badge review">Needs review</span>
+  {%- elif sighting.status == 'confirmed' %}<span class="badge confirmed">Confirmed</span>
+  {%- elif sighting.status == 'estimated' %}<span class="badge estimated">Estimated</span>
+  {%- else %}<span class="badge uncertain">Place unclear</span>{% endif -%}
+{%- endmacro %}
+{% macro sighting_status(sighting) -%}
+  {%- if sighting.identity_status == 'review' %}Item match needs review
+  {%- elif sighting.status == 'confirmed' %}Location confirmed
+  {%- elif sighting.status == 'estimated' %}Estimated location
+  {%- else %}Location needs review{% endif -%}
+{%- endmacro %}
+{% macro meta(sighting) %}
+  <div class="meta">
+    <span title="{{ sighting.recorded_at | recorded }}"><svg><use href="#i-clock"/></svg>{{ (sighting.recorded_at | ago) or 'Date unavailable' }}</span>
+    <span><svg><use href="#i-video"/></svg>{{ sighting.name }} at {{ '%.1f' | format(sighting.seconds) }}s</span>
+    {% if sighting.room %}<span><svg><use href="#i-pin"/></svg>{{ sighting.room }}</span>{% endif %}
+  </div>
+{% endmacro %}
+{% macro frame(sighting, alt) %}
+  <button type="button" class="frame" data-lightbox="{{ url_for('evidence', sighting_id=sighting.id) }}"
+          data-caption="{{ sighting.name }} at {{ '%.1f' | format(sighting.seconds) }}s · {{ sighting.recorded_at | recorded }}" aria-label="Enlarge frame">
+    <img src="{{ url_for('evidence', sighting_id=sighting.id) }}" alt="{{ alt }}">
+    <span class="zoom"><svg><use href="#i-expand"/></svg>Enlarge</span>
+  </button>
+{% endmacro %}
+{% macro surface_form(sighting, open=false) %}
+  <details class="panel"{% if open %} open{% endif %}>
+    <summary>{{ 'Correct the location' if sighting.status == 'confirmed' else 'Confirm or correct the location' }}</summary>
+    <form method="post" action="{{ url_for('set_surface', sighting_id=sighting.id) }}">
+      <input type="hidden" name="upload_token" value="{{ upload_token }}">
+      <fieldset>
+        <legend>Where is the item in this frame?</legend>
+        <div class="segmented">
+          {% for surface in surfaces %}
+            <label><input type="radio" name="surface" value="{{ surface }}" required{% if surface == sighting.location %} checked{% endif %}><span>{{ 'Floor (rug)' if surface == 'rug' else surface | capitalize }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div><button class="btn">Save location</button></div>
+    </form>
+  </details>
+{% endmacro %}
+{% macro reference_upload(sighting) %}
+  <form method="post" action="{{ url_for('reference_photo') }}" enctype="multipart/form-data">
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <input type="hidden" name="name" value="{{ sighting.display_name }}">
+    <div class="field">
+      <label for="photo-{{ sighting.id }}">Add a close-up from another angle</label>
+      <input class="input" id="photo-{{ sighting.id }}" type="file" name="photo" accept="image/jpeg,image/png" required>
+      <span class="hint">JPG or PNG, up to 10 MB. More angles make matching more reliable.</span>
+    </div>
+    <div><button class="btn ghost">Upload reference photo</button></div>
+  </form>
+{% endmacro %}
+{% macro remember_panel(sighting) %}
+  {% if reid_enabled and sighting.identity_status != 'review' %}
+    <details class="panel">
+      <summary>{{ 'Save another reference photo' if sighting.identity_status else 'Remember this exact item' }}</summary>
+      <form method="post" action="{{ url_for('remember', sighting_id=sighting.id) }}">
+        <input type="hidden" name="upload_token" value="{{ upload_token }}">
+        <input type="hidden" name="query" value="{{ query }}">
+        <div class="field">
+          <label for="name-{{ sighting.id }}">Name for this belonging</label>
+          <input class="input" id="name-{{ sighting.id }}" name="name" value="{{ sighting.display_name }}" maxlength="80" required
+                 {% if sighting.identity_status %}readonly{% else %}placeholder="e.g. My blue bottle"{% endif %}>
+          <span class="hint">Save only if the highlighted box shows the belonging you want to remember.</span>
+        </div>
+        <div><button class="btn ghost">Save this frame as a reference</button></div>
+      </form>
+      {% if sighting.identity_status %}{{ reference_upload(sighting) }}{% endif %}
+    </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro more_frames(sighting) %}
+  {% set extra = alternates.get(sighting.id) %}
+  {% if extra %}
+    <div>
+      <p class="eyebrow" style="margin-bottom:.4rem">Other moments in this recording</p>
+      <div class="thumbs">
+        {% for f in extra %}
+          <button type="button" class="thumb" data-lightbox="{{ url_for('evidence_frame', sighting_id=sighting.id, number=loop.index0) }}"
+                  data-caption="{{ sighting.name }} at {{ '%.1f' | format(f.seconds) }}s · confidence {{ '%.2f' | format(f.confidence) }}"
+                  aria-label="Enlarge frame at {{ '%.1f' | format(f.seconds) }} seconds">
+            <img src="{{ url_for('evidence_frame', sighting_id=sighting.id, number=loop.index0) }}" alt="" loading="lazy">
+            <span>{{ '%.1f' | format(f.seconds) }}s</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endmacro %}
+{# A full sighting card. kind: 'answer' | 'review' | 'selected' #}
+{% macro sighting_card(sighting, kind) %}
+  {% set is_review = sighting.identity_status == 'review' %}
+  <article class="card sighting{% if is_review %} review{% endif %}" id="sighting-{{ sighting.id }}">
+    {{ frame(sighting, 'Video frame with ' ~ ('a possible ' if is_review else '') ~ sighting.display_name ~ ' highlighted') }}
+    <div class="sighting-body">
+      {% if is_review %}
+        <div>
+          <p class="eyebrow">{{ 'Possible newer sighting' if kind == 'review' and located else ('Possible sighting' if kind == 'review' else 'Viewing an earlier sighting') }}</p>
+        </div>
+        <p class="review-q">Is this your {{ sighting.display_name }}?</p>
+        <div class="closeup">
+          <img src="{{ url_for('evidence_crop', sighting_id=sighting.id) }}" alt="Close-up of the candidate">
+          <div class="small">
+            <div>{{ badge(sighting) }}</div>
+            {% if sighting.identity_similarity is not none %}
+              <div class="similarity" style="margin-top:.35rem">Looks {{ '%d' | format(sighting.identity_similarity * 100) }}% like your photos
+                <span class="meter"><span style="width: {{ '%d' | format(sighting.identity_similarity * 100) }}%"></span></span></div>
+            {% endif %}
+          </div>
+        </div>
+        {{ meta(sighting) }}
+        {{ more_frames(sighting) }}
+        <p class="hint">{% if located %}Your last confirmed answer stays in place until you confirm this one.{% else %}Check the highlighted box before relying on this sighting.{% endif %}</p>
+        <div class="actions">
+          {% if reid_enabled %}
+            <form method="post" action="{{ url_for('remember', sighting_id=sighting.id) }}">
+              <input type="hidden" name="upload_token" value="{{ upload_token }}">
+              <input type="hidden" name="query" value="{{ query }}">
+              <input type="hidden" name="name" value="{{ sighting.display_name }}">
+              <button class="btn amber"><svg><use href="#i-check"/></svg>Yes, that's it</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('dismiss', sighting_id=sighting.id) }}">
+            <input type="hidden" name="upload_token" value="{{ upload_token }}">
+            <button class="btn ghost">Not this item</button>
+          </form>
+        </div>
+        {% if reid_enabled %}<details class="panel"><summary>Add a reference photo instead</summary>{{ reference_upload(sighting) }}</details>{% endif %}
+      {% else %}
+        <div>
+          <p class="eyebrow">
+            {%- if kind == 'answer' %}{{ sighting.display_name }} · {{ 'last confirmed' if sighting.status == 'confirmed' else 'last seen' }}
+            {%- elif kind == 'review' %}{{ 'Possible newer sighting' if located else 'Possible sighting' }}
+            {%- else %}Earlier sighting{% endif -%}
+          </p>
+        </div>
+        <div>
+          <h2 class="answer-line serif"><span class="where">{{ surface_name(sighting) }}</span></h2>
+          {% if sighting.room %}<p class="answer-room">in {{ sighting.room }}</p>{% endif %}
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+          {{ badge(sighting) }}
+          {% if sighting.identity_status == 'matched' %}<span class="small muted">Matched to your photos</span>
+          {% elif sighting.identity_status == 'confirmed' %}<span class="small muted">Item confirmed by you</span>{% endif %}
+        </div>
+        {{ meta(sighting) }}
+        {% if kind == 'answer' and unseen %}
+          <div class="callout">
+            <strong>Worth a look.</strong>
+            {{ unseen | length }} later recording{{ '' if unseen | length == 1 else 's' }} of {{ sighting.room or 'this room' }}
+            showed {{ 'the floor' if sighting.location == 'rug' else 'the ' ~ sighting.location }} but not this item
+            ({% for clip in unseen[:2] %}{{ clip.name }}, {{ clip.recorded_at | ago }}{{ ', ' if not loop.last }}{% endfor %}{{ ', and more' if unseen | length > 2 }}).
+            The detector misses items often, so treat this as a hint, not proof.
+          </div>
+        {% endif %}
+        {{ more_frames(sighting) }}
+        {% if not sighting.location %}<p class="hint">The detector found the item but couldn't tell what it's resting on. Pick the surface below to save it.</p>{% endif %}
+        {% if kind == 'review' %}<p class="hint">Check the highlighted box before relying on this sighting.</p>{% endif %}
+        <div>
+          {{ surface_form(sighting, open=not sighting.location and kind != 'answer') }}
+          {{ remember_panel(sighting) }}
+        </div>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark"><svg><use href="#i-pin"/></svg></span>
+      <strong class="serif">Room Memory</strong>
+    </a>
+    <button type="button" class="queue-pill" id="queue-pill" aria-live="polite"><span class="spinner"></span><span id="queue-text">Processing</span></button>
+    <button type="button" class="btn" data-open="upload-dialog"><svg><use href="#i-plus"/></svg><span>Add recording</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="search-zone" aria-labelledby="search-title">
+    <h1 id="search-title" class="serif">{{ 'Where did you put it?' if not query else 'Find a belonging' }}</h1>
+    <form action="{{ url_for('home') }}" role="search">
+      <label for="q" class="sr-only">What are you looking for?</label>
+      <div class="search-bar">
+        <svg><use href="#i-search"/></svg>
+        <input id="q" name="q" value="{{ query }}" placeholder="Where are my glasses?" autocomplete="off" required {% if not query %}autofocus{% endif %}>
+        <button class="btn">Search</button>
+      </div>
+    </form>
+    <nav class="chips" aria-label="Quick searches">
+      {% for name in remembered %}
+        <a class="chip named{% if query | lower == name | lower and not category_search %} active{% endif %}" href="{{ url_for('home', q=name) }}"><svg><use href="#i-star"/></svg>{{ name }}</a>
+      {% endfor %}
+      {% for key in items %}
+        <a class="chip{% if label == key and not category %} active{% endif %}" href="{{ url_for('home', q=key) }}">{{ key }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  {% if query %}
+    {% set extra = selected if selected and selected.id not in (latest.id if latest else none, located.id if located else none) else none %}
+    <div class="results">
+      <div class="stack">
+        {% if category %}
+          <p class="scope">Showing only your <strong>{{ label }}</strong>, matched by photo.
+            <a href="{{ url_for('home', q=category, category=1) }}">Show any {{ category }} instead</a></p>
+        {% elif category_search %}
+          <p class="scope">Showing any <strong>{{ label }}</strong> the detector found.</p>
+        {% endif %}
+
+        {% if extra %}{{ sighting_card(extra, 'selected') }}{% endif %}
+        {% if located %}{{ sighting_card(located, 'answer') }}{% endif %}
+        {% if latest and (not located or latest.id != located.id) %}{{ sighting_card(latest, 'review') }}{% endif %}
+
+        {% if not latest and label %}
+          <div class="card empty">
+            <svg><use href="#i-eye"/></svg>
+            <h2 class="serif">No sightings of “{{ label }}” yet</h2>
+            <p class="muted">Record a short walk-through of the room where you last had it, and Room Memory will look for it.</p>
+            <button type="button" class="btn" data-open="upload-dialog"><svg><use href="#i-plus"/></svg>Add recording</button>
+          </div>
+        {% elif not latest %}
+          <div class="card empty">
+            <svg><use href="#i-search"/></svg>
+            <h2 class="serif">Try one of the items above</h2>
+            <p class="muted">Room Memory currently looks for {{ items | join(', ') }}.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if history %}
+        <aside class="card side" aria-labelledby="history-title">
+          <div class="side-head">
+            <h2 id="history-title">Sighting history</h2>
+            <span class="small muted">{{ history | length }} recording{{ '' if history | length == 1 else 's' }}</span>
+          </div>
+          <ul class="timeline">
+            {% for sighting in history %}
+              {% set in_answer = sighting.id in (latest.id, located.id if located else none) %}
+              {% set current = (selected and selected.id == sighting.id) or (not extra and located and sighting.id == located.id) %}
+              <li>
+                <a class="tl-item{% if sighting.identity_status == 'review' %} is-review{% endif %}"
+                   href="{{ '' if in_answer else url_for('home', q=query, sighting=sighting.id, category=1 if category_search else none) }}#sighting-{{ sighting.id }}"
+                   {% if current %}aria-current="true"{% endif %}>
+                  <img class="tl-thumb" src="{{ url_for('evidence_crop', sighting_id=sighting.id) }}" alt="" loading="lazy">
+                  <span class="tl-text">
+                    <strong class="tl-title">{% if sighting.location %}{{ surface_name(sighting) }}{% if sighting.room %} · {{ sighting.room }}{% endif %}{% else %}{{ sighting.room or sighting.name }}{% endif %}</strong>
+                    <span class="tl-top">{{ badge(sighting) }}<small title="{{ sighting.recorded_at | recorded }}">{{ sighting.recorded_at | ago }}</small></span>
+                    <small>{{ sighting.name }} · {{ '%.1f' | format(sighting.seconds) }}s</small>
+                  </span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </aside>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="section-head">
+      <h2>Everything you're tracking</h2>
+      <span class="small muted">Latest answer from your recordings</span>
+    </div>
+    <div class="grid">
+      {% for card in overview %}
+        {% set s = card.located or card.latest %}
+        <a class="card item-card{% if not s %} unseen{% endif %}" href="{{ url_for('home', q=card.query) }}">
+          {% if s %}<img src="{{ url_for('evidence_crop', sighting_id=s.id) }}" alt="" loading="lazy">
+          {% else %}<span class="ph"><svg><use href="#i-eye"/></svg></span>{% endif %}
+          <span style="display:grid;gap:.2rem;min-width:0">
+            <h3>{% if card.named %}<svg width="13" height="13" style="color:var(--green)"><use href="#i-star"/></svg>{{ card.title }}{% else %}{{ card.title | capitalize }}{% endif %}</h3>
+            {% if card.located %}
+              <p><span class="where">{{ surface_name(card.located) }}</span>{% if card.located.room %} · {{ card.located.room }}{% endif %}</p>
+              <p class="small">{{ card.located.recorded_at | ago }}{% if card.latest and card.latest.id != card.located.id %} · <span style="color:var(--amber);font-weight:600">newer sighting</span>{% endif %}{% if card.unseen %} · <span style="color:var(--amber);font-weight:600">not seen there since</span>{% endif %}</p>
+            {% elif card.latest %}
+              <p>Spotted, place unclear</p>
+              <p class="small">{{ card.latest.recorded_at | ago }}</p>
+            {% else %}
+              <p>Not seen yet</p>
+            {% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</main>
+
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+  <div class="dlg-head">
+    <h2 id="upload-title" class="serif">Add a recording</h2>
+    <button type="button" class="x" data-close aria-label="Close">×</button>
+  </div>
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <div class="drop" id="drop">
+      <svg><use href="#i-upload"/></svg>
+      <strong id="drop-label">Drop a room video here or click to browse</strong>
+      <span class="hint">MOV, MP4, or M4V up to 250 MB. Slowly pan across surfaces.</span>
+      <label for="video" class="sr-only">Room video</label>
+      <input id="video" name="video" type="file" accept=".mov,.mp4,.m4v" required>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="recorded">Recorded at</label>
+        <input class="input" id="recorded" name="recorded_at" type="datetime-local" value="{{ now }}" required>
+      </div>
+      <div class="field">
+        <label for="room">Room <span class="muted" style="font-weight:400">(optional)</span></label>
+        <input class="input" id="room" name="room" maxlength="80" placeholder="Bedroom" list="room-names">
+        <datalist id="room-names"></datalist>
+      </div>
+    </div>
+    <div style="display:flex;gap:.6rem;align-items:center">
+      <button class="btn"><svg><use href="#i-upload"/></svg>Upload and process</button>
+      <span class="hint">You can keep searching while it processes.</span>
+    </div>
+  </form>
+  <div class="recordings">
+    <h3>Recent recordings</h3>
+    <p class="hint" id="pending" hidden>New sightings appear when processing finishes.</p>
+    <ul id="clips"><li>Loading recordings…</li></ul>
+  </div>
+</dialog>
+
+<dialog id="lightbox" aria-label="Enlarged frame">
+  <button type="button" class="x" data-close aria-label="Close">×</button>
+  <img alt="">
+  <p></p>
+</dialog>
+
+<div class="toasts" role="status">
+  {% for message in get_flashed_messages() %}
+    <div class="toast"><svg width="18" height="18"><use href="#i-check"/></svg><span>{{ message }}</span><button type="button" aria-label="Dismiss">×</button></div>
+  {% endfor %}
+</div>
+
+<script>
+  // Dialogs
+  document.querySelectorAll("[data-open]").forEach(button =>
+    button.addEventListener("click", () => document.getElementById(button.dataset.open).showModal()));
+  document.querySelectorAll("dialog").forEach(dialog => {
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
+    });
+  });
+  document.getElementById("queue-pill").addEventListener("click", () => document.getElementById("upload-dialog").showModal());
+
+  // Lightbox
+  const lightbox = document.getElementById("lightbox");
+  document.querySelectorAll("[data-lightbox]").forEach(button => button.addEventListener("click", () => {
+    lightbox.querySelector("img").src = button.dataset.lightbox;
+    lightbox.querySelector("p").textContent = button.dataset.caption;
+    lightbox.showModal();
+  }));
+
+  // Toasts
+  document.querySelectorAll(".toast").forEach(toast => {
+    const remove = () => toast.remove();
+    toast.querySelector("button").addEventListener("click", remove);
+    setTimeout(remove, 6000);
+  });
+
+  // Drop zone
+  const drop = document.getElementById("drop");
+  const video = document.getElementById("video");
+  ["dragenter", "dragover"].forEach(type => drop.addEventListener(type, () => drop.classList.add("over")));
+  ["dragleave", "drop"].forEach(type => drop.addEventListener(type, () => drop.classList.remove("over")));
+  video.addEventListener("change", () => {
+    const label = document.getElementById("drop-label");
+    const file = video.files[0];
+    label.textContent = file ? file.name : "Drop a room video here or click to browse";
+    label.classList.toggle("file-name", Boolean(file));
+  });
+
+  // Recording status
+  const clips = document.getElementById("clips");
+  const pending = document.getElementById("pending");
+  const pill = document.getElementById("queue-pill");
+  const statusBadge = {ready: ["confirmed", "Ready"], queued: ["uncertain", "Queued"], processing: ["review", "Processing"], failed: ["review", "Failed"]};
+  let wasBusy = false;
+  async function refreshClips() {
+    try {
+      const response = await fetch({{ url_for('clips') | tojson }}, {cache: "no-store"});
+      if (!response.ok) return;
+      const rows = await response.json();
+      const busy = rows.filter(row => ["queued", "processing"].includes(row.status));
+      pending.hidden = !busy.length;
+      pill.classList.toggle("on", busy.length > 0);
+      document.getElementById("queue-text").textContent = busy.length === 1 ? "Processing 1 recording" : `Processing ${busy.length} recordings`;
+      if (wasBusy && !busy.length) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerHTML = '<span>Processing finished.</span><button type="button" class="btn ghost" style="color:#fff;border-color:#fff6">Refresh results</button>';
+        toast.querySelector("button").addEventListener("click", () => location.reload());
+        document.querySelector(".toasts").append(toast);
+      }
+      wasBusy = busy.length > 0;
+      const rooms = [...new Set(rows.map(row => row.room).filter(Boolean))];
+      document.getElementById("room-names").replaceChildren(...rooms.map(room => Object.assign(document.createElement("option"), {value: room})));
+      const entries = rows.map(row => {
+        const entry = document.createElement("li");
+        const text = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "rec-name";
+        name.textContent = row.name;
+        const detail = document.createElement("div");
+        detail.className = "rec-detail";
+        detail.textContent = [row.room, row.recorded, row.error].filter(Boolean).join(" · ");
+        text.append(name, detail);
+        const [kind, word] = statusBadge[row.status] || ["uncertain", row.status];
+        const badge = document.createElement("span");
+        badge.className = `badge ${kind}`;
+        badge.textContent = word;
+        entry.append(text, badge);
+        return entry;
+      });
+      if (!entries.length) {
+        const entry = document.createElement("li");
+        entry.textContent = "No recordings yet.";
+        entries.push(entry);
+      }
+      clips.replaceChildren(...entries);
+    } catch {
+      // A sleeping or restarted local server may miss one refresh.
+    } finally {
+      setTimeout(refreshClips, 3000);
+    }
+  }
+  refreshClips();
+</script>
+</body>
+</html>
