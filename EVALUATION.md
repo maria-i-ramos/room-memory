@@ -98,6 +98,21 @@ What it shows:
 - **Cost.** SAM 3 for the four surface prompts took 244 s (25 frames), 287 s (29 frames) and 226 s (19 frames) on an M3 GPU: about 10 seconds per frame, against about 10 seconds for YOLOE on a whole clip.
 - **Not tested here:** the `floor` surface (nothing listed sits on bare carpet), bed placements, and the absence hint.
 
+### Same region named twice (added after the third-room result)
+
+SAM 3 boxed the vanity in IMG_2652-2654 twice with an identical box, as `desk` (about 0.95) and as `dresser` (about 0.92), so every object on it was "covered by two surfaces" and the placement abstained. The first idea, to prefer the smaller box, cannot work: the two boxes are the same size. The rule now in `movement.py` (`one_label_per_region`, `SAME_REGION_IOU = 0.9` in `pipeline_config.py`) is: if two differently labelled surfaces have boxes with IoU of at least 0.9 and different confidences, keep the more confident label; equal confidence still reports the overlap. It was chosen after seeing these clips, so these clips are no longer a clean test of it.
+
+| Third room, YOLOE objects + SAM 3 surfaces | Correct | Wrong | Abstained |
+|---|---:|---:|---:|
+| Before the rule, all 20 | 5 | 0 | 15 |
+| After the rule, all 20 | 5 | 0 | 15 |
+| After the rule, without the three laptop rows (17) | 5 | 0 | 12 |
+| YOLOE alone, without the three laptop rows (17) | 5 | 2 | 10 |
+
+The totals did not move, but the answers did: the camera on the desk became correct in IMG_2653 and IMG_2654, while the laptop answers became abstentions. The reason is a gap in the checklist, not a detector error. The room has **two laptops**, a silver one on the desk and a dark one on the dresser, and the checklists list only the dark one. Before the rule, the desk frames abstained and left only the dresser frames to vote, which happened to match the checklist. Now the desk frames correctly vote `desk`, which disagrees with the dresser frames. With one prompt, `laptop`, the app cannot tell them apart, so the laptop rows are unreliable and are best set aside, as the last two rows do. Setting them aside after seeing the results is a post-hoc choice.
+
+On the six tuned clips the rule changes one placement: YOLOE objects + SAM 3 surfaces goes from 16 / 1 / 22 to 17 / 1 / 21 of 39. YOLOE alone and SAM 3 alone are unchanged.
+
 ## The floor surface
 
 `floor` is now a detector prompt and a surface the search can name, because objects lying on the carpet were being claimed by a desk box. It is a deliberately cautious fix:
@@ -148,6 +163,7 @@ Frozen settings, all in `src/visual_memory/pipeline_config.py`:
 | `SURFACE_OVERLAP` | 0.8 | share of the object's box a surface box must cover |
 | `MASK_SUPPORT_COVERAGE` | 0.6 | share of support points inside a surface mask |
 | `SURFACE_REFERENCE_MIN_CONFIDENCE` | 0.5 | object confidence needed for a colour-reference surface check |
+| `SAME_REGION_IOU` | 0.9 | two surface labels on nearly the same box count as one region |
 | `REID_REVIEW_THRESHOLD` | 0.75 | CLIP similarity to offer a candidate for review |
 | `REID_AUTO_MATCH_THRESHOLD` | 0.88 | similarity for an automatic match with one enrolled item |
 | `REID_RUNNER_UP_MARGIN` | 0.08 | lead over the next-best enrolled item |

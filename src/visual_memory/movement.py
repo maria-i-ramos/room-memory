@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 
 from visual_memory.pipeline_config import (
-    FLOOR_YIELDS_TO, MASK_SUPPORT_COVERAGE, MIN_DETECTION_CONFIDENCE, MIN_SUPPORTING_FRAMES,
+    FLOOR_YIELDS_TO, MASK_SUPPORT_COVERAGE, MIN_DETECTION_CONFIDENCE, SAME_REGION_IOU, MIN_SUPPORTING_FRAMES,
     SURFACE_OVERLAP, SURFACE_REFERENCE_MIN_CONFIDENCE,
 )
 from visual_memory.search import load_detections
@@ -22,27 +22,50 @@ def covers_object(surface, obj):
     return area > 0 and (c - a) * (d - b) > area and overlap >= SURFACE_OVERLAP * area
 
 
+def box_iou(first, second):
+    a, b, c, d = first
+    e, f, g, h = second
+    inside = max(0, min(c, g) - max(a, e)) * max(0, min(d, h) - max(b, f))
+    union = (c - a) * (d - b) + (g - e) * (h - f) - inside
+    return inside / union if union > 0 else 0.0
+
+
+def one_label_per_region(covering):
+    """When two differently labelled surfaces share almost the same box, keep the more confident one.
+
+    Equal confidence keeps both, so the placement still reports the overlap rather than guessing.
+    """
+    kept = []
+    for item in sorted(covering, key=lambda d: -d["confidence"]):
+        if not any(other["label"].casefold() != item["label"].casefold()
+                   and other["confidence"] > item["confidence"]
+                   and box_iou(other["xyxy"], item["xyxy"]) >= SAME_REGION_IOU for other in kept):
+            kept.append(item)
+    return kept
+
+
 def supporting_surfaces(items, obj, surfaces, use_masks):
-    matches = _covering_surfaces(items, obj, surfaces, use_masks)
+    covering = one_label_per_region(_covering_items(items, obj, surfaces, use_masks))
+    matches = {item["label"].casefold() for item in covering}
     if "floor" in matches and matches & FLOOR_YIELDS_TO:
         matches = matches - {"floor"}
     return matches
 
 
-def _covering_surfaces(items, obj, surfaces, use_masks):
+def _covering_items(items, obj, surfaces, use_masks):
     candidates = [item for item in items if item["label"].casefold() in surfaces]
     if not use_masks or (not obj.get("polygon") and not any(item.get("polygon") for item in candidates)):
         # Keep older saved runs usable.
-        return {item["label"].casefold() for item in candidates if covers_object(item, obj)}
+        return [item for item in candidates if covers_object(item, obj)]
 
     x1, y1, x2, y2 = obj["xyxy"]
     width, height = x2 - x1, y2 - y1
     if width <= 0 or height <= 0:
-        return set()
+        return []
     # The surface mask may have a hole where the object occludes it. Sample
     # nearby pixels below and beside the object instead of inside its box.
     points = support_points(obj["xyxy"])
-    matches = set()
+    matches = []
     for item in candidates:
         if not item.get("polygon"):
             continue
@@ -51,7 +74,7 @@ def _covering_surfaces(items, obj, surfaces, use_masks):
             continue
         covered = sum(cv2.pointPolygonTest(contour, point, False) >= 0 for point in points)
         if covered / len(points) >= MASK_SUPPORT_COVERAGE:
-            matches.add(item["label"].casefold())
+            matches.append(item)
     return matches
 
 

@@ -11,6 +11,9 @@ CONFIRMABLE_SURFACES = SURFACES
 # The floor lies under the rug and the bed, so a floor box that also covers an object on either one
 # is not a competing answer. Against a desk or a dresser it is: both stay, and the placement abstains.
 FLOOR_YIELDS_TO = {"bed", "rug"}
+# Two surface labels on nearly the same box are one region named twice (SAM 3 boxes a drawered
+# vanity as both "desk" and "dresser"). Chosen after seeing the third-room clips IMG_2652-2654.
+SAME_REGION_IOU = 0.9
 
 # Decision thresholds. These were chosen while looking at IMG_2133-2138 and IMG_2367-2370,
 # so the numbers reported on those clips are not held-out results. Change one only with a

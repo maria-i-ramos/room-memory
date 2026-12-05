@@ -125,3 +125,22 @@ def test_a_stray_floor_frame_cannot_veto_other_surfaces(tmp_path):
     # one desk frame is still too few, so the clip abstains rather than trusting floor.
     result = estimate([["keys", "desk"], ["keys", "floor"], ["keys", "floor"]])
     assert result["status"] == "location uncertain"
+
+
+def test_one_region_named_twice_goes_to_the_more_confident_label(tmp_path):
+    def estimate(desk_conf, dresser_conf, dresser_box=(0, 0, 100, 100)):
+        dets = []
+        for i in range(2):
+            dets += [
+                {"label": "keys", "xyxy": [5, 5, 8, 8], "confidence": 0.9, "source_frame_index": i, "timestamp_seconds": i},
+                {"label": "desk", "xyxy": [0, 0, 100, 100], "confidence": desk_conf, "source_frame_index": i, "timestamp_seconds": i},
+                {"label": "dresser", "xyxy": list(dresser_box), "confidence": dresser_conf, "source_frame_index": i, "timestamp_seconds": i},
+            ]
+        return estimate_placement(dets, tmp_path, "keys", {"desk", "dresser"})
+
+    assert estimate(0.97, 0.88)["location"] == "desk"          # same box: the more confident label wins
+    assert estimate(0.80, 0.95)["location"] == "dresser"
+    tie = estimate(0.9, 0.9)                                    # same box and same confidence: no guess
+    assert tie["reason_code"] == "overlapping_surfaces"
+    different = estimate(0.97, 0.88, dresser_box=(0, 0, 100, 60))   # genuinely different regions: both stay
+    assert different["reason_code"] == "overlapping_surfaces"
