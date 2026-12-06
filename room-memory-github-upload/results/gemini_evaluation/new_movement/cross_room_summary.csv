@@ -1,0 +1,6 @@
+metric,correct,total,accuracy_percent
+Surface accuracy,8,10,80.0
+Room accuracy,0,10,0.0
+Movement accuracy,5,6,83.3
+Final surface,4,4,100.0
+Last verified clip,4,4,100.0

@@ -1,0 +1,10 @@
+object_id,last_verified_video,gemini_last_seen_video,verified_surface,gemini_final_surface,surface_correct,video_matches_last_verified
+glasses,IMG_2654.MOV,IMG_2654.MOV,mantel,mantel,True,True
+remote,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third-room-camera,IMG_2654.MOV,IMG_2654.MOV,desk,desk,True,True
+third-room-charger,IMG_2654.MOV,IMG_2654.MOV,chair,desk chair,False,True
+third-room-dark-laptop,IMG_2654.MOV,IMG_2654.MOV,dresser,dresser,True,True
+third-room-keys,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third-room-maroon-bottle,IMG_2654.MOV,IMG_2654.MOV,dresser,dresser,True,True
+third-room-red-bottle,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third-room-teddy-bear,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True

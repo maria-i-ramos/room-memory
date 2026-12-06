@@ -1,0 +1,28 @@
+video,object_id,ground_truth_present,gemini_visible,ground_truth_room,gemini_room,room_correct,ground_truth_surface,gemini_surface,surface_correct
+IMG_2652.MOV,glasses,False,False,"Third room (mantel, vanity desk, dresser, rug)",,,,,
+IMG_2652.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2652.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,floor,True
+IMG_2652.MOV,remote,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2652.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2652.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,desk,desk,True
+IMG_2652.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2652.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2652.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,chair,desk chair,False
+IMG_2653.MOV,glasses,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,mantel,mantel,True
+IMG_2653.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,mantel,mantel,True
+IMG_2653.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,floor,True
+IMG_2653.MOV,remote,True,False,"Third room (mantel, vanity desk, dresser, rug)",,False,dresser,,False
+IMG_2653.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2653.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,desk,desk,True
+IMG_2653.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2653.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2653.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,chair,desk chair,False
+IMG_2654.MOV,glasses,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,mantel,mantel,True
+IMG_2654.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2654.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2654.MOV,remote,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2654.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,dresser,dresser,True
+IMG_2654.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,desk,desk,True
+IMG_2654.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2654.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,rug,rug,True
+IMG_2654.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,False,chair,desk chair,False

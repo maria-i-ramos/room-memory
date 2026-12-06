@@ -1,0 +1,13 @@
+experiment,metric,correct,total,accuracy_percent
+cross_room,Object detection coverage,9,10,90.0
+cross_room,Supporting-surface accuracy,8,10,80.0
+cross_room,End-to-end movement accuracy,5,6,83.3
+cross_room,Movement accuracy when detected,5,5,100.0
+cross_room,Final surface accuracy,4,4,100.0
+cross_room,Last verified recording match,4,4,100.0
+third_room,Object detection coverage,25,26,96.2
+third_room,Supporting-surface accuracy,22,26,84.6
+third_room,End-to-end movement accuracy,15,17,88.2
+third_room,Movement accuracy when detected,15,15,100.0
+third_room,Final surface accuracy,8,9,88.9
+third_room,Last verified recording match,9,9,100.0

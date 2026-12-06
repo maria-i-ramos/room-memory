@@ -1,0 +1,11 @@
+video,object_id,ground_truth_present,gemini_visible,ground_truth_room,gemini_room,room_correct,ground_truth_surface,gemini_surface,surface_correct
+IMG_2367.MOV,glasses,True,True,Original room,bedroom,False,white dresser,nightstand,False
+IMG_2367.MOV,keys,True,False,Original room,,False,bed,,False
+IMG_2367.MOV,original-bottle,True,True,Original room,bedroom,False,desk,desk,True
+IMG_2368.MOV,glasses,True,True,Second room,bedroom,False,white dresser,dresser,True
+IMG_2368.MOV,keys,True,True,Second room,bedroom,False,desk,desk,True
+IMG_2368.MOV,original-bottle,True,True,Second room,bedroom,False,carpeted floor,floor,True
+IMG_2369.MOV,glasses,True,True,Second room,bedroom,False,white dresser,dresser,True
+IMG_2369.MOV,keys,True,True,Second room,bedroom,False,desk,desk,True
+IMG_2369.MOV,original-bottle,True,True,Second room,bedroom,False,carpeted floor,floor,True
+IMG_2369.MOV,red-bottle,True,True,Second room,bedroom,False,white dresser,dresser,True

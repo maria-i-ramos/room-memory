@@ -1,0 +1,7 @@
+object_id,first_video,second_video,ground_truth_moved,gemini_moved,correct
+glasses,IMG_2367.MOV,IMG_2368.MOV,True,True,True
+glasses,IMG_2368.MOV,IMG_2369.MOV,False,False,True
+keys,IMG_2367.MOV,IMG_2368.MOV,True,,False
+keys,IMG_2368.MOV,IMG_2369.MOV,False,False,True
+original-bottle,IMG_2367.MOV,IMG_2368.MOV,True,True,True
+original-bottle,IMG_2368.MOV,IMG_2369.MOV,False,False,True

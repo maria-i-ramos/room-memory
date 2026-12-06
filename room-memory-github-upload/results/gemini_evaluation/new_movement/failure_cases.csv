@@ -1,0 +1,6 @@
+experiment,failure_type,object_id,video,details
+cross_room,Missed detection,keys,IMG_2367.MOV,"Object verified present, but Gemini did not mark it visible"
+cross_room,Movement blocked by missing observation,keys,IMG_2367.MOV to IMG_2368.MOV,Ground truth moved: True; Gemini movement prediction unavailable
+third_room,Missed detection,remote,IMG_2653.MOV,"Object verified present, but Gemini did not mark it visible"
+third_room,Movement blocked by missing observation,remote,IMG_2652.MOV to IMG_2653.MOV,Ground truth moved: False; Gemini movement prediction unavailable
+third_room,Movement blocked by missing observation,remote,IMG_2653.MOV to IMG_2654.MOV,Ground truth moved: True; Gemini movement prediction unavailable

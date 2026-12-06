@@ -1,0 +1,331 @@
+{
+  "experiment": "third_room",
+  "model": "gemini-3.6-flash",
+  "videos": [
+    "IMG_2652.MOV",
+    "IMG_2653.MOV",
+    "IMG_2654.MOV"
+  ],
+  "prompt": "\n    We are testing how well Gemini can track the same\n    physical objects across several room recordings.\n\n    These videos are in chronological order.\n\n    Track these objects, using the exact object IDs:\n\n    - glasses: eyeglasses\n- third-room-red-bottle: red water bottle\n- third-room-maroon-bottle: maroon water bottle\n- remote: remote control\n- third-room-dark-laptop: laptop\n- third-room-camera: camera\n- third-room-teddy-bear: teddy bear\n- third-room-keys: keys\n- third-room-charger: charger\n\n    PART 1: OBJECT LOCATIONS\n\n    For each video and each object, return:\n    - object_id\n    - visible: true, false, or null if unsure\n    - room: the room where it appears\n    - surface: desk, dresser, bed, floor, mantel, etc.\n    - location: a detailed description\n\n    Only say an object is visible if you actually see it.\n\n    If the object isn't visible, use null for room\n    and surface. Do not assume it is absent from the\n    room just because you can't see it.\n\n    Treat similarly colored or similarly shaped\n    objects as different physical objects when appropriate.\n\n    PART 2: FINAL OBJECT MEMORY\n\n    After watching all recordings, identify the last\n    video where each physical object was actually visible.\n\n    Return:\n    - object_id\n    - last_seen_video\n    - final_room\n    - final_surface\n    - final_location\n    - confidence: low, medium, or high\n\n    PART 3: MOVEMENT\n\n    Describe which objects changed rooms or surfaces.\n\n    Also identify objects whose locations did not change.\n\n    A change between recordings does not necessarily\n    mean you watched the actual movement happen.\n\n    Do not invent movements, objects, or locations.\n\n    RETURN VALID JSON using this structure:\n\n    {\n        \"recordings\": [\n            {\n                \"video\": \"filename\",\n                \"objects\": [\n                    {\n                        \"object_id\": \"object_id\",\n                        \"visible\": null,\n                        \"room\": null,\n                        \"surface\": null,\n                        \"location\": null\n                    }\n                ]\n            }\n        ],\n        \"final_locations\": [\n            {\n                \"object_id\": \"object_id\",\n                \"last_seen_video\": null,\n                \"final_room\": null,\n                \"final_surface\": null,\n                \"final_location\": null,\n                \"confidence\": \"low\"\n            }\n        ],\n        \"movement_summary\": [\n            {\n                \"object_id\": \"object_id\",\n                \"explanation\": \"\"\n            }\n        ]\n    }\n\n    Include every provided video and object.\n\n    The example describes the format only.\n    Base all predictions on the actual recordings.\n    ",
+  "predictions": {
+    "recordings": [
+      {
+        "video": "IMG_2652.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "third-room-red-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser"
+          },
+          {
+            "object_id": "third-room-maroon-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "floor",
+            "location": "on the carpet floor near the rug"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser next to the laptop"
+          },
+          {
+            "object_id": "third-room-dark-laptop",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser"
+          },
+          {
+            "object_id": "third-room-camera",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on top of the white desk"
+          },
+          {
+            "object_id": "third-room-teddy-bear",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug on the floor"
+          },
+          {
+            "object_id": "third-room-keys",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug near the teddy bear"
+          },
+          {
+            "object_id": "third-room-charger",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk chair",
+            "location": "on the seat of the white desk chair"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2653.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "mantel",
+            "location": "on the fireplace mantel next to picture frames"
+          },
+          {
+            "object_id": "third-room-red-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "mantel",
+            "location": "on top of the fireplace mantel"
+          },
+          {
+            "object_id": "third-room-maroon-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "floor",
+            "location": "on the carpet floor near the rug"
+          },
+          {
+            "object_id": "remote",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "third-room-dark-laptop",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser"
+          },
+          {
+            "object_id": "third-room-camera",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on top of the white desk"
+          },
+          {
+            "object_id": "third-room-teddy-bear",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug on the floor"
+          },
+          {
+            "object_id": "third-room-keys",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug near the teddy bear"
+          },
+          {
+            "object_id": "third-room-charger",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk chair",
+            "location": "on the seat of the white desk chair"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2654.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "mantel",
+            "location": "on the fireplace mantel next to picture frames"
+          },
+          {
+            "object_id": "third-room-red-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug on the floor"
+          },
+          {
+            "object_id": "third-room-maroon-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug on the floor"
+          },
+          {
+            "object_id": "third-room-dark-laptop",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the white dresser"
+          },
+          {
+            "object_id": "third-room-camera",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on top of the white desk"
+          },
+          {
+            "object_id": "third-room-teddy-bear",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug on the floor"
+          },
+          {
+            "object_id": "third-room-keys",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "rug",
+            "location": "on the patterned rug near the teddy bear"
+          },
+          {
+            "object_id": "third-room-charger",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk chair",
+            "location": "on the seat of the white desk chair"
+          }
+        ]
+      }
+    ],
+    "final_locations": [
+      {
+        "object_id": "glasses",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "mantel",
+        "final_location": "on the fireplace mantel next to picture frames",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-red-bottle",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "rug",
+        "final_location": "on the patterned rug on the floor",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-maroon-bottle",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "dresser",
+        "final_location": "on top of the white dresser",
+        "confidence": "high"
+      },
+      {
+        "object_id": "remote",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "rug",
+        "final_location": "on the patterned rug on the floor",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-dark-laptop",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "dresser",
+        "final_location": "on top of the white dresser",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-camera",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "desk",
+        "final_location": "on top of the white desk",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-teddy-bear",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "rug",
+        "final_location": "on the patterned rug on the floor",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-keys",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "rug",
+        "final_location": "on the patterned rug near the teddy bear",
+        "confidence": "high"
+      },
+      {
+        "object_id": "third-room-charger",
+        "last_seen_video": "IMG_2654.MOV",
+        "final_room": "bedroom",
+        "final_surface": "desk chair",
+        "final_location": "on the seat of the white desk chair",
+        "confidence": "high"
+      }
+    ],
+    "movement_summary": [
+      {
+        "object_id": "glasses",
+        "explanation": "Remained on the fireplace mantel across the recordings where it was visible."
+      },
+      {
+        "object_id": "third-room-red-bottle",
+        "explanation": "Moved from the white dresser in the first recording to the fireplace mantel in the second recording, and finally onto the rug on the floor in the third recording."
+      },
+      {
+        "object_id": "third-room-maroon-bottle",
+        "explanation": "Remained on the carpet floor near the rug in the first two recordings, then moved onto the top of the white dresser in the third recording."
+      },
+      {
+        "object_id": "remote",
+        "explanation": "Was on the white dresser in the first recording, not visible in the second recording, and appeared on the rug on the floor in the third recording."
+      },
+      {
+        "object_id": "third-room-dark-laptop",
+        "explanation": "Remained on top of the white dresser across all three recordings."
+      },
+      {
+        "object_id": "third-room-camera",
+        "explanation": "Remained on top of the white desk across all three recordings."
+      },
+      {
+        "object_id": "third-room-teddy-bear",
+        "explanation": "Remained on the patterned rug on the floor across all three recordings."
+      },
+      {
+        "object_id": "third-room-keys",
+        "explanation": "Remained on the patterned rug on the floor next to the teddy bear across all three recordings."
+      },
+      {
+        "object_id": "third-room-charger",
+        "explanation": "Remained on the seat of the desk chair across all three recordings."
+      }
+    ]
+  },
+  "runtime_seconds": 39.86
+}
