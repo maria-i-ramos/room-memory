@@ -12,10 +12,10 @@ Predictions were compared against Roshni's ground-truth checklists. No ground-tr
 
 ### Cross Room
 
-- Object detection coverage: 9/10 (90.0%)
-- Supporting-surface accuracy: 8/10 (80.0%)
-- End-to-end movement accuracy: 5/6 (83.3%)
-- Movement accuracy when detected: 5/5 (100.0%)
+- Object detection coverage: 10/11 (90.9%)
+- Supporting-surface accuracy: 9/11 (81.8%)
+- End-to-end movement accuracy: 6/7 (85.7%)
+- Movement accuracy when detected: 6/6 (100.0%)
 - Final surface accuracy: 4/4 (100.0%)
 - Last verified recording match: 4/4 (100.0%)
 

@@ -1,0 +1,200 @@
+{
+  "experiment": "cross_room",
+  "model": "gemini-3.6-flash",
+  "videos": [
+    "IMG_2367.MOV",
+    "IMG_2368.MOV",
+    "IMG_2369.MOV",
+    "IMG_2370.MOV"
+  ],
+  "prompt": "\n    We are testing how well Gemini can track the same\n    physical objects across several room recordings.\n\n    These videos are in chronological order.\n\n    Track these objects, using the exact object IDs:\n\n    - glasses: eyeglasses\n- keys: keys\n- original-bottle: water bottle\n- red-bottle: red water bottle\n\n    PART 1: OBJECT LOCATIONS\n\n    For each video and each object, return:\n    - object_id\n    - visible: true, false, or null if unsure\n    - room: the room where it appears\n    - surface: desk, dresser, bed, floor, mantel, etc.\n    - location: a detailed description\n\n    Only say an object is visible if you actually see it.\n\n    If the object isn't visible, use null for room\n    and surface. Do not assume it is absent from the\n    room just because you can't see it.\n\n    Treat similarly colored or similarly shaped\n    objects as different physical objects when appropriate.\n\n    PART 2: FINAL OBJECT MEMORY\n\n    After watching all recordings, identify the last\n    video where each physical object was actually visible.\n\n    Return:\n    - object_id\n    - last_seen_video\n    - final_room\n    - final_surface\n    - final_location\n    - confidence: low, medium, or high\n\n    PART 3: MOVEMENT\n\n    Describe which objects changed rooms or surfaces.\n\n    Also identify objects whose locations did not change.\n\n    A change between recordings does not necessarily\n    mean you watched the actual movement happen.\n\n    Do not invent movements, objects, or locations.\n\n    RETURN VALID JSON using this structure:\n\n    {\n        \"recordings\": [\n            {\n                \"video\": \"filename\",\n                \"objects\": [\n                    {\n                        \"object_id\": \"object_id\",\n                        \"visible\": null,\n                        \"room\": null,\n                        \"surface\": null,\n                        \"location\": null\n                    }\n                ]\n            }\n        ],\n        \"final_locations\": [\n            {\n                \"object_id\": \"object_id\",\n                \"last_seen_video\": null,\n                \"final_room\": null,\n                \"final_surface\": null,\n                \"final_location\": null,\n                \"confidence\": \"low\"\n            }\n        ],\n        \"movement_summary\": [\n            {\n                \"object_id\": \"object_id\",\n                \"explanation\": \"\"\n            }\n        ]\n    }\n\n    Include every provided video and object.\n\n    The example describes the format only.\n    Base all predictions on the actual recordings.\n    ",
+  "predictions": {
+    "recordings": [
+      {
+        "video": "IMG_2367.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "nightstand",
+            "location": "on top of the black laptop on the small white nightstand cabinet"
+          },
+          {
+            "object_id": "keys",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "original-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on the brown desk mat next to the desk lamp"
+          },
+          {
+            "object_id": "red-bottle",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          }
+        ]
+      },
+      {
+        "video": "IMG_2368.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the large white dresser near the pen and makeup bag"
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on top of the white computer desk next to the computer monitor base"
+          },
+          {
+            "object_id": "original-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "floor",
+            "location": "on the carpet floor near the full-length mirror and hair straightener"
+          },
+          {
+            "object_id": "red-bottle",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          }
+        ]
+      },
+      {
+        "video": "IMG_2369.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the large white dresser"
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on top of the white computer desk near the computer monitor base"
+          },
+          {
+            "object_id": "original-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "floor",
+            "location": "on the carpet floor near the mirror and papers"
+          },
+          {
+            "object_id": "red-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "dresser",
+            "location": "on top of the large white dresser next to the vanity items"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2370.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "keys",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "original-bottle",
+            "visible": false,
+            "room": null,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "red-bottle",
+            "visible": true,
+            "room": "bedroom",
+            "surface": "desk",
+            "location": "on the brown desk pad next to the silver laptop stand"
+          }
+        ]
+      }
+    ],
+    "final_locations": [
+      {
+        "object_id": "glasses",
+        "last_seen_video": "IMG_2369.MOV",
+        "final_room": "bedroom",
+        "final_surface": "dresser",
+        "final_location": "on top of the large white dresser",
+        "confidence": "high"
+      },
+      {
+        "object_id": "keys",
+        "last_seen_video": "IMG_2369.MOV",
+        "final_room": "bedroom",
+        "final_surface": "desk",
+        "final_location": "on top of the white computer desk near the monitor base",
+        "confidence": "high"
+      },
+      {
+        "object_id": "original-bottle",
+        "last_seen_video": "IMG_2369.MOV",
+        "final_room": "bedroom",
+        "final_surface": "floor",
+        "final_location": "on the carpet floor near the full-length mirror",
+        "confidence": "high"
+      },
+      {
+        "object_id": "red-bottle",
+        "last_seen_video": "IMG_2370.MOV",
+        "final_room": "bedroom",
+        "final_surface": "desk",
+        "final_location": "on the brown desk pad next to the silver laptop stand",
+        "confidence": "high"
+      }
+    ],
+    "movement_summary": [
+      {
+        "object_id": "glasses",
+        "explanation": "Moved from the small white nightstand cabinet in Recording 1 to the top of the white dresser in Recordings 2 and 3."
+      },
+      {
+        "object_id": "keys",
+        "explanation": "First observed on the white computer desk in Recording 2 and remained on the white desk in Recording 3."
+      },
+      {
+        "object_id": "original-bottle",
+        "explanation": "Moved from the black computer desk in Recording 1 to the carpet floor near the floor mirror in Recordings 2 and 3."
+      },
+      {
+        "object_id": "red-bottle",
+        "explanation": "First observed on top of the white dresser in Recording 3, then moved onto the black desk next to the laptop stand in Recording 4."
+      }
+    ]
+  },
+  "runtime_seconds": 43.26
+}

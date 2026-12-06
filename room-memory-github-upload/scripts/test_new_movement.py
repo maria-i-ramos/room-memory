@@ -36,7 +36,8 @@ EXPERIMENTS = {
     "cross_room": [
         "IMG_2367.MOV",
         "IMG_2368.MOV",
-        "IMG_2369.MOV"
+        "IMG_2369.MOV", 
+        "IMG_2370.MOV"
     ],
     "third_room": [
         "IMG_2652.MOV",
@@ -212,7 +213,7 @@ def upload_video(client, path):
 
 
 def ask_gemini(experiment, videos, object_names):
-    output = OUTPUT_FOLDER / f"{experiment}_sequence.json"
+    output = OUTPUT_FOLDER / f"{experiment}_four_video_sequence.json" if experiment == "cross_room" else OUTPUT_FOLDER / f"{experiment}_sequence.json"
 
     # Reuse successful predictions so we don't waste API quota
     if output.exists():

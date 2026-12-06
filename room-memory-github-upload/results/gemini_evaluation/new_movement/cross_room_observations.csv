@@ -9,3 +9,5 @@ IMG_2369.MOV,glasses,True,True,Second room,bedroom,False,white dresser,dresser,T
 IMG_2369.MOV,keys,True,True,Second room,bedroom,False,desk,desk,True
 IMG_2369.MOV,original-bottle,True,True,Second room,bedroom,False,carpeted floor,floor,True
 IMG_2369.MOV,red-bottle,True,True,Second room,bedroom,False,white dresser,dresser,True
+IMG_2370.MOV,original-bottle,False,False,Original room,,,,,
+IMG_2370.MOV,red-bottle,True,True,Original room,bedroom,False,desk,desk,True
