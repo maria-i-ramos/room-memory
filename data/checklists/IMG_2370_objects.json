@@ -7,9 +7,11 @@
       "object": "water bottle",
       "object_id": "original-bottle",
       "description": "original dark water bottle",
+      "previous_verified_sighting": null,
       "present": false,
       "surface": null,
       "change": "confirmed absent",
+      "evidence": null,
       "notes": "Owner recorded this as the red-bottle-only test."
     },
     {
