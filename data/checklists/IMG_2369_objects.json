@@ -57,6 +57,7 @@
       "object": "red water bottle",
       "object_id": "red-bottle",
       "description": "red bottle with the blue lid",
+      "previous_verified_sighting": null,
       "present": true,
       "surface": "white dresser",
       "change": "first verified sighting",

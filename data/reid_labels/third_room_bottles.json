@@ -1,0 +1,518 @@
+{
+ "description": "Every YOLOE 'bottle' detection (confidence >= 0.25) in the third-room clips IMG_2652-2654, labelled by which bottle it shows: the red water bottle (clear red body, blue lid), the maroon water bottle (dark maroon, black and pink cap), other (a different object that the detector called a bottle: perfume, lotion, a clear bottle with a green cap, a bowl) or unclear (excluded from scoring).",
+ "run": "data/outputs/new-yoloe",
+ "detector_label": "bottle",
+ "identities": [
+  "red",
+  "maroon"
+ ],
+ "labelled_by": "Claude, from contact sheets of the crops, before any encoder was run; not yet checked by the owner",
+ "crops": [
+  {
+   "clip": "IMG_2652",
+   "frame": 0,
+   "box": [
+    756,
+    313,
+    853,
+    585
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 15,
+   "box": [
+    790,
+    321,
+    892,
+    596
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 30,
+   "box": [
+    899,
+    336,
+    1008,
+    612
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 45,
+   "box": [
+    1022,
+    85,
+    1075,
+    221
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 255,
+   "box": [
+    2,
+    62,
+    86,
+    346
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 270,
+   "box": [
+    137,
+    38,
+    262,
+    317
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 270,
+   "box": [
+    13,
+    98,
+    81,
+    235
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 270,
+   "box": [
+    35,
+    23,
+    123,
+    210
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 285,
+   "box": [
+    372,
+    0,
+    482,
+    280
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 285,
+   "box": [
+    1,
+    1301,
+    93,
+    1563
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 285,
+   "box": [
+    246,
+    51,
+    306,
+    190
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 300,
+   "box": [
+    639,
+    0,
+    760,
+    243
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 300,
+   "box": [
+    111,
+    1230,
+    240,
+    1487
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 300,
+   "box": [
+    516,
+    0,
+    567,
+    146
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 300,
+   "box": [
+    543,
+    0,
+    613,
+    123
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 315,
+   "box": [
+    821,
+    0,
+    864,
+    121
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 315,
+   "box": [
+    924,
+    0,
+    1076,
+    230
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 315,
+   "box": [
+    290,
+    1180,
+    397,
+    1432
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 315,
+   "box": [
+    648,
+    0,
+    705,
+    100
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 330,
+   "box": [
+    459,
+    1169,
+    560,
+    1412
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 330,
+   "box": [
+    948,
+    0,
+    1012,
+    87
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 330,
+   "box": [
+    973,
+    40,
+    1079,
+    226
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 345,
+   "box": [
+    624,
+    1187,
+    749,
+    1425
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2652",
+   "frame": 360,
+   "box": [
+    750,
+    1238,
+    905,
+    1474
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 0,
+   "box": [
+    739,
+    75,
+    1039,
+    729
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 15,
+   "box": [
+    747,
+    75,
+    1048,
+    733
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 30,
+   "box": [
+    774,
+    75,
+    1078,
+    740
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 45,
+   "box": [
+    937,
+    65,
+    1079,
+    749
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 75,
+   "box": [
+    1,
+    967,
+    65,
+    1180
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 90,
+   "box": [
+    56,
+    450,
+    114,
+    612
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 90,
+   "box": [
+    130,
+    466,
+    194,
+    615
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 105,
+   "box": [
+    367,
+    429,
+    419,
+    605
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 105,
+   "box": [
+    445,
+    446,
+    498,
+    607
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 120,
+   "box": [
+    617,
+    386,
+    684,
+    582
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 120,
+   "box": [
+    708,
+    408,
+    778,
+    589
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 135,
+   "box": [
+    818,
+    430,
+    901,
+    655
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 135,
+   "box": [
+    922,
+    462,
+    1012,
+    666
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 150,
+   "box": [
+    1025,
+    494,
+    1079,
+    658
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 345,
+   "box": [
+    259,
+    24,
+    347,
+    235
+   ],
+   "label": "unclear"
+  },
+  {
+   "clip": "IMG_2653",
+   "frame": 405,
+   "box": [
+    349,
+    1053,
+    496,
+    1260
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 0,
+   "box": [
+    91,
+    222,
+    306,
+    793
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 0,
+   "box": [
+    0,
+    726,
+    138,
+    1006
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 15,
+   "box": [
+    3,
+    219,
+    239,
+    796
+   ],
+   "label": "maroon"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 45,
+   "box": [
+    930,
+    1454,
+    1078,
+    1647
+   ],
+   "label": "red"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 210,
+   "box": [
+    798,
+    174,
+    897,
+    419
+   ],
+   "label": "other"
+  },
+  {
+   "clip": "IMG_2654",
+   "frame": 210,
+   "box": [
+    916,
+    200,
+    1006,
+    419
+   ],
+   "label": "other"
+  }
+ ]
+}

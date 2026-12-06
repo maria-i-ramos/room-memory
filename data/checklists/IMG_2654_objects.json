@@ -1,55 +1,126 @@
 {
- "video": "IMG_2654.MOV",
- "set": "held-out: third room",
- "room": "Third room (mantel, vanity desk, dresser, rug)",
- "note": "Written from the owner's description and frame review BEFORE running any detector. Surfaces mantel and chair are not detector surfaces, so those placements are skipped when scoring.",
- "objects": [
-  {
-   "object": "eyeglasses",
-   "present": true,
-   "surface": "mantel",
-   "object_id": "glasses"
-  },
-  {
-   "object": "red water bottle",
-   "present": true,
-   "surface": "rug"
-  },
-  {
-   "object": "maroon water bottle",
-   "present": true,
-   "surface": "dresser"
-  },
-  {
-   "object": "remote control",
-   "present": true,
-   "surface": "rug",
-   "object_id": "remote"
-  },
-  {
-   "object": "laptop",
-   "present": true,
-   "surface": "dresser"
-  },
-  {
-   "object": "camera",
-   "present": true,
-   "surface": "desk"
-  },
-  {
-   "object": "teddy bear",
-   "present": true,
-   "surface": "rug"
-  },
-  {
-   "object": "keys",
-   "present": true,
-   "surface": "rug"
-  },
-  {
-   "object": "charger",
-   "present": true,
-   "surface": "chair"
-  }
- ]
+  "video": "IMG_2654.MOV",
+  "set": "held-out: third room",
+  "room": "Third room (mantel, vanity desk, dresser, rug)",
+  "note": "Written from the owner's description and frame review BEFORE running any detector. Surfaces mantel and chair are not detector surfaces, so those placements are skipped when scoring.",
+  "objects": [
+    {
+      "object": "eyeglasses",
+      "object_id": "glasses",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "mantel"
+      },
+      "present": true,
+      "surface": "mantel",
+      "change": "unchanged",
+      "evidence": null
+    },
+    {
+      "object": "red water bottle",
+      "object_id": "third-room-red-bottle",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "mantel"
+      },
+      "present": true,
+      "surface": "rug",
+      "change": "moved",
+      "evidence": null
+    },
+    {
+      "object": "maroon water bottle",
+      "object_id": "third-room-maroon-bottle",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "rug"
+      },
+      "present": true,
+      "surface": "dresser",
+      "change": "moved",
+      "evidence": null
+    },
+    {
+      "object": "remote control",
+      "object_id": "remote",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "dresser"
+      },
+      "present": true,
+      "surface": "rug",
+      "change": "moved",
+      "evidence": null
+    },
+    {
+      "object": "laptop",
+      "object_id": "third-room-dark-laptop",
+      "description": "dark laptop on the dresser",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "dresser"
+      },
+      "present": true,
+      "surface": "dresser",
+      "change": "unchanged",
+      "evidence": null
+    },
+    {
+      "object": "camera",
+      "object_id": "third-room-camera",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "desk"
+      },
+      "present": true,
+      "surface": "desk",
+      "change": "unchanged",
+      "evidence": null
+    },
+    {
+      "object": "teddy bear",
+      "object_id": "third-room-teddy-bear",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "rug"
+      },
+      "present": true,
+      "surface": "rug",
+      "change": "unchanged",
+      "evidence": null
+    },
+    {
+      "object": "keys",
+      "object_id": "third-room-keys",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "rug"
+      },
+      "present": true,
+      "surface": "rug",
+      "change": "unchanged",
+      "evidence": null
+    },
+    {
+      "object": "charger",
+      "object_id": "third-room-charger",
+      "previous_verified_sighting": {
+        "video": "IMG_2653.MOV",
+        "room": "Third room (mantel, vanity desk, dresser, rug)",
+        "surface": "chair"
+      },
+      "present": true,
+      "surface": "chair",
+      "change": "unchanged",
+      "evidence": null
+    }
+  ]
 }
