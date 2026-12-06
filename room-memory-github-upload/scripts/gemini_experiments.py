@@ -348,7 +348,9 @@ def main():
     if not VIDEO_FOLDER.exists():
         raise FileNotFoundError("data/videos folder is missing")
 
-    client = genai.Client()
+    client = genai.Client(
+    http_options={"timeout": 120000}
+    )
 
     print(f"Using Gemini model: {MODEL}")
     print(f"Saving results to: {MODEL_OUTPUT_FOLDER}")
