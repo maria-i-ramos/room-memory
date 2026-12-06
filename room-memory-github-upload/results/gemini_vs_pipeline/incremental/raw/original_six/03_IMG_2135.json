@@ -1,0 +1,89 @@
+{
+  "protocol": "incremental-one-new-video-per-call-v1",
+  "sequence": "original_six",
+  "video": "IMG_2135.MOV",
+  "model": "gemini-3.6-flash",
+  "seconds_upload_plus_inference": 18.772,
+  "prompt": "You are maintaining object memory while receiving ONE NEW room video at a time.\nCurrent new recording: IMG_2135.MOV.\nYou have NO access to older videos. You may use prior text memory provided below.\nObjects to track (physical identity matters):\n- glasses: patterned eyeglasses\n- remote: remote control\n- camera: compact camera\n- original-bottle: original dark water bottle\n- card-holder: card holder or wallet\n- keys: keys on patterned lanyard\n- medicine-bottle: small medicine/pill bottle\n\nMemory from previous recordings (these are your own earlier observations, NOT ground truth):\n{\"glasses\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"bed\", \"location\": \"on the bed next to the remote control\"}, \"remote\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"bed\", \"location\": \"on the bed next to the glasses\"}, \"camera\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"desk\", \"location\": \"on the desk mat in front of the card holder\"}, \"original-bottle\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"desk\", \"location\": \"on the desk mat next to the card holder\"}, \"card-holder\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"desk\", \"location\": \"on the desk mat behind the camera\"}, \"keys\": {\"last_seen_video\": null, \"surface\": null, \"location\": null}, \"medicine-bottle\": {\"last_seen_video\": \"IMG_2134.MOV\", \"surface\": \"desk\", \"location\": \"on the desk mat behind the laptop stand\"}}\n\nAnalyze ONLY the new uploaded video. For EVERY listed object, return object_id,\nvisible (true/false/null when uncertain), surface (desk, dresser, bed, rug, floor,\nmantel, chair, etc. or null), and location (short detailed description or null).\nIf two similar objects cannot be distinguished, set visible=null for the ambiguous\nidentity rather than guessing. An item not seen in this recording must not be\nclaimed to have moved, and its older last-known location should not be erased.\nGeneric room type words do not establish a specific physical room identity.\nReturn JSON only: {\"objects\": [{\"object_id\": \"...\", \"visible\": true,\n\"surface\": \"...\", \"location\": \"...\"}]}.\nNo explanations and no copying example values; use video evidence.",
+  "objects": [
+    {
+      "object_id": "glasses",
+      "visible": true,
+      "surface": "bed",
+      "location": "on the bed"
+    },
+    {
+      "object_id": "remote",
+      "visible": true,
+      "surface": "bed",
+      "location": "on the bed"
+    },
+    {
+      "object_id": "camera",
+      "visible": true,
+      "surface": "desk",
+      "location": "on the desk mat next to the laptop stand"
+    },
+    {
+      "object_id": "original-bottle",
+      "visible": true,
+      "surface": "dresser",
+      "location": "on the right side of the dresser top"
+    },
+    {
+      "object_id": "card-holder",
+      "visible": true,
+      "surface": "desk",
+      "location": "on the desk mat behind the camera"
+    },
+    {
+      "object_id": "keys",
+      "visible": true,
+      "surface": "bed",
+      "location": "on the bed next to the glasses"
+    },
+    {
+      "object_id": "medicine-bottle",
+      "visible": true,
+      "surface": "desk",
+      "location": "on the desk mat behind the laptop stand"
+    }
+  ],
+  "memory_after": {
+    "glasses": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "bed",
+      "location": "on the bed"
+    },
+    "remote": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "bed",
+      "location": "on the bed"
+    },
+    "camera": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "desk",
+      "location": "on the desk mat next to the laptop stand"
+    },
+    "original-bottle": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "dresser",
+      "location": "on the right side of the dresser top"
+    },
+    "card-holder": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "desk",
+      "location": "on the desk mat behind the camera"
+    },
+    "keys": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "bed",
+      "location": "on the bed next to the glasses"
+    },
+    "medicine-bottle": {
+      "last_seen_video": "IMG_2135.MOV",
+      "surface": "desk",
+      "location": "on the desk mat behind the laptop stand"
+    }
+  }
+}
