@@ -1,0 +1,38 @@
+{
+  "videos": [
+    "IMG_4889_from_MP4.mp4",
+    "IMG_4890-2.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing whether Gemini can recognize changes\n    in object locations across two room recordings.\n\n    You are watching TWO videos in chronological order.\n\n    Video 1: IMG_4889_from_MP4.mp4\n    Video 2: IMG_4890-2.mp4\n\n    Identify the water bottle and wallet in both videos,\n    if they are visible.\n\n    For each object, return:\n    - object_name\n    - found_in_first_video: true or false\n    - first_video_surface: desk, floor, table, etc.\n    - first_video_location: detailed location in video 1\n    - found_in_second_video: true or false\n    - second_video_surface: desk, floor, table, etc.\n    - second_video_location: detailed location in video 2\n    - moved: true, false, or null if unclear\n    - confidence: low, medium, or high\n\n    Also return:\n    - objects_swapped_locations: true, false, or null\n    - explanation: describe any location changes\n\n    Compare the last visible location of each object\n    in the first video with its last visible location\n    in the second video.\n\n    Do not assume objects moved just because there\n    are two recordings.\n\n    If an object is missing from either video, return\n    null for any location you cannot establish.\n\n    If the supporting surface is unclear, use null.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"object_name\": \"water bottle\",\n                \"found_in_first_video\": true,\n                \"first_video_surface\": null,\n                \"first_video_location\": null,\n                \"found_in_second_video\": true,\n                \"second_video_surface\": null,\n                \"second_video_location\": null,\n                \"moved\": null,\n                \"confidence\": \"low\"\n            }\n        ],\n        \"objects_swapped_locations\": null,\n        \"explanation\": \"\"\n    }\n\n    The example only shows the JSON structure.\n    Make all predictions from the actual videos.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "object_name": "water bottle",
+        "found_in_first_video": true,
+        "first_video_surface": "desk",
+        "first_video_location": "on the study desk next to the green matcha drink cup",
+        "found_in_second_video": true,
+        "second_video_surface": "floor",
+        "second_video_location": "on the carpeted floor next to a black tote bag",
+        "moved": true,
+        "confidence": "high"
+      },
+      {
+        "object_name": "wallet",
+        "found_in_first_video": false,
+        "first_video_surface": null,
+        "first_video_location": null,
+        "found_in_second_video": false,
+        "second_video_surface": null,
+        "second_video_location": null,
+        "moved": null,
+        "confidence": "high"
+      }
+    ],
+    "objects_swapped_locations": false,
+    "explanation": "The black Hydro Flask water bottle moved from the desk next to the green matcha drink in the first video to the carpet floor next to a black bag in the second video. No wallet was detected in either video."
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"object_name\": \"water bottle\",\n      \"found_in_first_video\": true,\n      \"first_video_surface\": \"desk\",\n      \"first_video_location\": \"on the study desk next to the green matcha drink cup\",\n      \"found_in_second_video\": true,\n      \"second_video_surface\": \"floor\",\n      \"second_video_location\": \"on the carpeted floor next to a black tote bag\",\n      \"moved\": true,\n      \"confidence\": \"high\"\n    },\n    {\n      \"object_name\": \"wallet\",\n      \"found_in_first_video\": false,\n      \"first_video_surface\": null,\n      \"first_video_location\": null,\n      \"found_in_second_video\": false,\n      \"second_video_surface\": null,\n      \"second_video_location\": null,\n      \"moved\": null,\n      \"confidence\": \"high\"\n    }\n  ],\n  \"objects_swapped_locations\": false,\n  \"explanation\": \"The black Hydro Flask water bottle moved from the desk next to the green matcha drink in the first video to the carpet floor next to a black bag in the second video. No wallet was detected in either video.\"\n}",
+  "runtime_seconds": 20.3
+}

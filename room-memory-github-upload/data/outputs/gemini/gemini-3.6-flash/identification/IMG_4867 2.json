@@ -1,0 +1,76 @@
+{
+  "videos": [
+    "IMG_4867 2.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "water bottle",
+        "found": true,
+        "surface": "couch",
+        "nearby_objects": [
+          "grey pillow"
+        ],
+        "location": "on the couch next to the grey ribbed pillow",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 4,
+        "confidence": "high"
+      },
+      {
+        "name": "charger cable",
+        "found": true,
+        "surface": "couch",
+        "nearby_objects": [
+          "small grey case",
+          "black tote bag"
+        ],
+        "location": "on the couch in front of the small grey case",
+        "first_seen_seconds": 4,
+        "last_seen_seconds": 16,
+        "confidence": "high"
+      },
+      {
+        "name": "small grey case",
+        "found": true,
+        "surface": "couch",
+        "nearby_objects": [
+          "black tote bag",
+          "charger cable"
+        ],
+        "location": "on the couch next to the black tote bag",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 14,
+        "confidence": "high"
+      },
+      {
+        "name": "black tote bag",
+        "found": true,
+        "surface": "couch",
+        "nearby_objects": [
+          "small grey case"
+        ],
+        "location": "on the couch behind the small grey case",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 15,
+        "confidence": "high"
+      },
+      {
+        "name": "slippers",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "glass coffee table",
+          "couch"
+        ],
+        "location": "on the floor between the couch and the glass coffee table",
+        "first_seen_seconds": 15,
+        "last_seen_seconds": 16,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"water bottle\",\n      \"found\": true,\n      \"surface\": \"couch\",\n      \"nearby_objects\": [\n        \"grey pillow\"\n      ],\n      \"location\": \"on the couch next to the grey ribbed pillow\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 4,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"charger cable\",\n      \"found\": true,\n      \"surface\": \"couch\",\n      \"nearby_objects\": [\n        \"small grey case\",\n        \"black tote bag\"\n      ],\n      \"location\": \"on the couch in front of the small grey case\",\n      \"first_seen_seconds\": 4,\n      \"last_seen_seconds\": 16,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"small grey case\",\n      \"found\": true,\n      \"surface\": \"couch\",\n      \"nearby_objects\": [\n        \"black tote bag\",\n        \"charger cable\"\n      ],\n      \"location\": \"on the couch next to the black tote bag\",\n      \"first_seen_seconds\": 5,\n      \"last_seen_seconds\": 14,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"black tote bag\",\n      \"found\": true,\n      \"surface\": \"couch\",\n      \"nearby_objects\": [\n        \"small grey case\"\n      ],\n      \"location\": \"on the couch behind the small grey case\",\n      \"first_seen_seconds\": 5,\n      \"last_seen_seconds\": 15,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"slippers\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"glass coffee table\",\n        \"couch\"\n      ],\n      \"location\": \"on the floor between the couch and the glass coffee table\",\n      \"first_seen_seconds\": 15,\n      \"last_seen_seconds\": 16,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 32.21
+}

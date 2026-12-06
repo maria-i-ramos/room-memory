@@ -1,0 +1,104 @@
+{
+  "videos": [
+    "IMG_4574.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "sunglasses",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "gift card"
+        ],
+        "location": "on the desk near the gift card",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "gift card",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "sunglasses",
+          "keychain"
+        ],
+        "location": "on the desk between the sunglasses and keychain",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 6,
+        "confidence": "high"
+      },
+      {
+        "name": "keychain",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "gift card",
+          "charger block"
+        ],
+        "location": "on the desk above the white charger block",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 10,
+        "confidence": "high"
+      },
+      {
+        "name": "charger block",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "keychain",
+          "charging cable"
+        ],
+        "location": "on the desk connected to the white charging cable",
+        "first_seen_seconds": 6,
+        "last_seen_seconds": 10,
+        "confidence": "high"
+      },
+      {
+        "name": "charging cable",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "charger block",
+          "stylus",
+          "computer mouse"
+        ],
+        "location": "coiled on the desk beside the stylus",
+        "first_seen_seconds": 7,
+        "last_seen_seconds": 15,
+        "confidence": "high"
+      },
+      {
+        "name": "stylus",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "charging cable",
+          "computer mouse"
+        ],
+        "location": "on the desk above the coiled charging cable",
+        "first_seen_seconds": 9,
+        "last_seen_seconds": 13,
+        "confidence": "high"
+      },
+      {
+        "name": "computer mouse",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "charging cable",
+          "stylus"
+        ],
+        "location": "on the desk near the charging cable",
+        "first_seen_seconds": 12,
+        "last_seen_seconds": 15,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"sunglasses\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"gift card\"\n      ],\n      \"location\": \"on the desk near the gift card\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 5,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"gift card\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"sunglasses\",\n        \"keychain\"\n      ],\n      \"location\": \"on the desk between the sunglasses and keychain\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 6,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"keychain\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"gift card\",\n        \"charger block\"\n      ],\n      \"location\": \"on the desk above the white charger block\",\n      \"first_seen_seconds\": 5,\n      \"last_seen_seconds\": 10,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"charger block\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"keychain\",\n        \"charging cable\"\n      ],\n      \"location\": \"on the desk connected to the white charging cable\",\n      \"first_seen_seconds\": 6,\n      \"last_seen_seconds\": 10,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"charging cable\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"charger block\",\n        \"stylus\",\n        \"computer mouse\"\n      ],\n      \"location\": \"coiled on the desk beside the stylus\",\n      \"first_seen_seconds\": 7,\n      \"last_seen_seconds\": 15,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"stylus\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"charging cable\",\n        \"computer mouse\"\n      ],\n      \"location\": \"on the desk above the coiled charging cable\",\n      \"first_seen_seconds\": 9,\n      \"last_seen_seconds\": 13,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"computer mouse\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"charging cable\",\n        \"stylus\"\n      ],\n      \"location\": \"on the desk near the charging cable\",\n      \"first_seen_seconds\": 12,\n      \"last_seen_seconds\": 15,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 52.1
+}

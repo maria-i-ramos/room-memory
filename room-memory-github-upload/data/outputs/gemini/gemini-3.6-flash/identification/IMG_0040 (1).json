@@ -1,0 +1,105 @@
+{
+  "videos": [
+    "IMG_0040 (1).mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "orange",
+        "found": true,
+        "surface": "shelving unit",
+        "nearby_objects": [
+          "storage bin",
+          "shelving unit"
+        ],
+        "location": "on the middle shelf of the white shelving unit",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 51,
+        "confidence": "high"
+      },
+      {
+        "name": "tissue box",
+        "found": true,
+        "surface": "shelving unit",
+        "nearby_objects": [
+          "shelving unit",
+          "desk"
+        ],
+        "location": "on the lower shelf of the white shelving unit",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 51,
+        "confidence": "high"
+      },
+      {
+        "name": "paper bag",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "shelving unit",
+          "laptop",
+          "desk lamp"
+        ],
+        "location": "on the desk below the white shelving unit",
+        "first_seen_seconds": 17,
+        "last_seen_seconds": 51,
+        "confidence": "high"
+      },
+      {
+        "name": "laptop",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "paper bag",
+          "desk"
+        ],
+        "location": "on the desk behind the paper bag",
+        "first_seen_seconds": 43,
+        "last_seen_seconds": 51,
+        "confidence": "medium"
+      },
+      {
+        "name": "desk lamp",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "drying rack",
+          "wall posters"
+        ],
+        "location": "on the right side of the desk",
+        "first_seen_seconds": 43,
+        "last_seen_seconds": 51,
+        "confidence": "high"
+      },
+      {
+        "name": "office chair",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "drying rack",
+          "desk"
+        ],
+        "location": "in front of the desk",
+        "first_seen_seconds": 37,
+        "last_seen_seconds": 52,
+        "confidence": "high"
+      },
+      {
+        "name": "drying rack",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "office chair",
+          "desk lamp"
+        ],
+        "location": "standing on the floor with clothes hanging from it",
+        "first_seen_seconds": 41,
+        "last_seen_seconds": 51,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"orange\",\n      \"found\": true,\n      \"surface\": \"shelving unit\",\n      \"nearby_objects\": [\n        \"storage bin\",\n        \"shelving unit\"\n      ],\n      \"location\": \"on the middle shelf of the white shelving unit\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"tissue box\",\n      \"found\": true,\n      \"surface\": \"shelving unit\",\n      \"nearby_objects\": [\n        \"shelving unit\",\n        \"desk\"\n      ],\n      \"location\": \"on the lower shelf of the white shelving unit\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"paper bag\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"shelving unit\",\n        \"laptop\",\n        \"desk lamp\"\n      ],\n      \"location\": \"on the desk below the white shelving unit\",\n      \"first_seen_seconds\": 17,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"laptop\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"paper bag\",\n        \"desk\"\n      ],\n      \"location\": \"on the desk behind the paper bag\",\n      \"first_seen_seconds\": 43,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"medium\"\n    },\n    {\n      \"name\": \"desk lamp\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"drying rack\",\n        \"wall posters\"\n      ],\n      \"location\": \"on the right side of the desk\",\n      \"first_seen_seconds\": 43,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"office chair\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"drying rack\",\n        \"desk\"\n      ],\n      \"location\": \"in front of the desk\",\n      \"first_seen_seconds\": 37,\n      \"last_seen_seconds\": 52,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"drying rack\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"office chair\",\n        \"desk lamp\"\n      ],\n      \"location\": \"standing on the floor with clothes hanging from it\",\n      \"first_seen_seconds\": 41,\n      \"last_seen_seconds\": 51,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 57.11
+}

@@ -1,0 +1,52 @@
+{
+  "videos": [
+    "IMG_4206.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "water bottle",
+        "found": true,
+        "surface": "white cabinet",
+        "nearby_objects": [
+          "blue notebook",
+          "television"
+        ],
+        "location": "on the left side of the white cabinet next to the blue notebook",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 7,
+        "confidence": "high"
+      },
+      {
+        "name": "blue notebook",
+        "found": true,
+        "surface": "white cabinet",
+        "nearby_objects": [
+          "water bottle",
+          "keychain",
+          "television"
+        ],
+        "location": "on the white cabinet in front of the television",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 14,
+        "confidence": "high"
+      },
+      {
+        "name": "keychain",
+        "found": true,
+        "surface": "white cabinet",
+        "nearby_objects": [
+          "blue notebook"
+        ],
+        "location": "on the right side of the white cabinet",
+        "first_seen_seconds": 11,
+        "last_seen_seconds": 14,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"water bottle\",\n      \"found\": true,\n      \"surface\": \"white cabinet\",\n      \"nearby_objects\": [\n        \"blue notebook\",\n        \"television\"\n      ],\n      \"location\": \"on the left side of the white cabinet next to the blue notebook\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 7,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"blue notebook\",\n      \"found\": true,\n      \"surface\": \"white cabinet\",\n      \"nearby_objects\": [\n        \"water bottle\",\n        \"keychain\",\n        \"television\"\n      ],\n      \"location\": \"on the white cabinet in front of the television\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 14,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"keychain\",\n      \"found\": true,\n      \"surface\": \"white cabinet\",\n      \"nearby_objects\": [\n        \"blue notebook\"\n      ],\n      \"location\": \"on the right side of the white cabinet\",\n      \"first_seen_seconds\": 11,\n      \"last_seen_seconds\": 14,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 36.32
+}

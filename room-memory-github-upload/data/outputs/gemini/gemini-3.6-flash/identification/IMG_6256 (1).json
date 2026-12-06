@@ -1,0 +1,63 @@
+{
+  "videos": [
+    "IMG_6256 (1).mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "laptop",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "coconut water carton",
+          "secondary laptop"
+        ],
+        "location": "on the white desk in front of the user",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 41,
+        "confidence": "high"
+      },
+      {
+        "name": "coconut water carton",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "laptop"
+        ],
+        "location": "on the white desk next to the laptop",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 29,
+        "confidence": "high"
+      },
+      {
+        "name": "secondary laptop",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "laptop",
+          "drink can"
+        ],
+        "location": "on the desk behind the main laptop",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 17,
+        "confidence": "high"
+      },
+      {
+        "name": "drink can",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "secondary laptop"
+        ],
+        "location": "on the desk behind the secondary laptop",
+        "first_seen_seconds": 3,
+        "last_seen_seconds": 17,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"laptop\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"coconut water carton\",\n        \"secondary laptop\"\n      ],\n      \"location\": \"on the white desk in front of the user\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 41,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"coconut water carton\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"laptop\"\n      ],\n      \"location\": \"on the white desk next to the laptop\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 29,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"secondary laptop\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"laptop\",\n        \"drink can\"\n      ],\n      \"location\": \"on the desk behind the main laptop\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 17,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"drink can\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\n        \"secondary laptop\"\n      ],\n      \"location\": \"on the desk behind the secondary laptop\",\n      \"first_seen_seconds\": 3,\n      \"last_seen_seconds\": 17,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 72.95
+}

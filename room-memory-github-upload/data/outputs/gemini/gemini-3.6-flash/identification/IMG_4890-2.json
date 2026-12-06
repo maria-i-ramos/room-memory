@@ -1,0 +1,140 @@
+{
+  "videos": [
+    "IMG_4890-2.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "tote bag",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "water bottle",
+          "chair"
+        ],
+        "location": "on the carpet floor next to the water bottle",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 1,
+        "confidence": "high"
+      },
+      {
+        "name": "water bottle",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "tote bag"
+        ],
+        "location": "on the carpet floor beside the tote bag",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 1,
+        "confidence": "high"
+      },
+      {
+        "name": "smartphone",
+        "found": true,
+        "surface": null,
+        "nearby_objects": [
+          "pen",
+          "desk"
+        ],
+        "location": "held in hand above the desk",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 3,
+        "confidence": "high"
+      },
+      {
+        "name": "pen",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "paper",
+          "airpods case",
+          "computer monitor"
+        ],
+        "location": "on a piece of paper on the desk",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 3,
+        "confidence": "high"
+      },
+      {
+        "name": "airpods case",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "pen",
+          "computer monitor"
+        ],
+        "location": "on the desk in front of the computer monitor",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 4,
+        "confidence": "high"
+      },
+      {
+        "name": "matcha drink",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "airpods case",
+          "computer monitor"
+        ],
+        "location": "on the desk in front of the computer monitor",
+        "first_seen_seconds": 4,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "earphones",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "computer mouse"
+        ],
+        "location": "on the desk in front of the computer mouse",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "computer mouse",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "earphones",
+          "computer monitor"
+        ],
+        "location": "on the desk next to the wired earphones",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "laptop",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "pizza box"
+        ],
+        "location": "open on the desk next to the pizza box",
+        "first_seen_seconds": 6,
+        "last_seen_seconds": 6,
+        "confidence": "high"
+      },
+      {
+        "name": "pizza box",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "laptop"
+        ],
+        "location": "open on the desk containing pizza slices",
+        "first_seen_seconds": 6,
+        "last_seen_seconds": 7,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n    \"objects\": [\n        {\n            \"name\": \"tote bag\",\n            \"found\": true,\n            \"surface\": \"floor\",\n            \"nearby_objects\": [\n                \"water bottle\",\n                \"chair\"\n            ],\n            \"location\": \"on the carpet floor next to the water bottle\",\n            \"first_seen_seconds\": 0,\n            \"last_seen_seconds\": 1,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"water bottle\",\n            \"found\": true,\n            \"surface\": \"floor\",\n            \"nearby_objects\": [\n                \"tote bag\"\n            ],\n            \"location\": \"on the carpet floor beside the tote bag\",\n            \"first_seen_seconds\": 0,\n            \"last_seen_seconds\": 1,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"smartphone\",\n            \"found\": true,\n            \"surface\": null,\n            \"nearby_objects\": [\n                \"pen\",\n                \"desk\"\n            ],\n            \"location\": \"held in hand above the desk\",\n            \"first_seen_seconds\": 2,\n            \"last_seen_seconds\": 3,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"pen\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"paper\",\n                \"airpods case\",\n                \"computer monitor\"\n            ],\n            \"location\": \"on a piece of paper on the desk\",\n            \"first_seen_seconds\": 2,\n            \"last_seen_seconds\": 3,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"airpods case\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"pen\",\n                \"computer monitor\"\n            ],\n            \"location\": \"on the desk in front of the computer monitor\",\n            \"first_seen_seconds\": 2,\n            \"last_seen_seconds\": 4,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"matcha drink\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"airpods case\",\n                \"computer monitor\"\n            ],\n            \"location\": \"on the desk in front of the computer monitor\",\n            \"first_seen_seconds\": 4,\n            \"last_seen_seconds\": 5,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"earphones\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"computer mouse\"\n            ],\n            \"location\": \"on the desk in front of the computer mouse\",\n            \"first_seen_seconds\": 5,\n            \"last_seen_seconds\": 5,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"computer mouse\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"earphones\",\n                \"computer monitor\"\n            ],\n            \"location\": \"on the desk next to the wired earphones\",\n            \"first_seen_seconds\": 5,\n            \"last_seen_seconds\": 5,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"laptop\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"pizza box\"\n            ],\n            \"location\": \"open on the desk next to the pizza box\",\n            \"first_seen_seconds\": 6,\n            \"last_seen_seconds\": 6,\n            \"confidence\": \"high\"\n        },\n        {\n            \"name\": \"pizza box\",\n            \"found\": true,\n            \"surface\": \"desk\",\n            \"nearby_objects\": [\n                \"laptop\"\n            ],\n            \"location\": \"open on the desk containing pizza slices\",\n            \"first_seen_seconds\": 6,\n            \"last_seen_seconds\": 7,\n            \"confidence\": \"high\"\n        }\n    ]\n}",
+  "runtime_seconds": 15.6
+}

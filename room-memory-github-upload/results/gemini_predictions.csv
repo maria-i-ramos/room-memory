@@ -131,6 +131,16 @@ IMG_4889_from_MP4.mp4,AirPods case,True,desk,on the desk next to the pen and key
 IMG_4889_from_MP4.mp4,pen,True,desk,on the desk next to the paper,"paper, AirPods case, calculator",4,6,high
 IMG_4889_from_MP4.mp4,calculator,True,desk,on the desk near the paper and computer monitor,"paper, computer monitor",5,6,high
 IMG_4889_from_MP4.mp4,phone,True,,held in a person's hand over the desk,"paper, desk",5,6,high
+IMG_4890-2.mp4,tote bag,True,floor,on the carpet floor next to the water bottle,"water bottle, chair",0,1,high
+IMG_4890-2.mp4,water bottle,True,floor,on the carpet floor beside the tote bag,tote bag,0,1,high
+IMG_4890-2.mp4,smartphone,True,,held in hand above the desk,"pen, desk",2,3,high
+IMG_4890-2.mp4,pen,True,desk,on a piece of paper on the desk,"paper, airpods case, computer monitor",2,3,high
+IMG_4890-2.mp4,airpods case,True,desk,on the desk in front of the computer monitor,"pen, computer monitor",2,4,high
+IMG_4890-2.mp4,matcha drink,True,desk,on the desk in front of the computer monitor,"airpods case, computer monitor",4,5,high
+IMG_4890-2.mp4,earphones,True,desk,on the desk in front of the computer mouse,computer mouse,5,5,high
+IMG_4890-2.mp4,computer mouse,True,desk,on the desk next to the wired earphones,"earphones, computer monitor",5,5,high
+IMG_4890-2.mp4,laptop,True,desk,open on the desk next to the pizza box,pizza box,6,6,high
+IMG_4890-2.mp4,pizza box,True,desk,open on the desk containing pizza slices,laptop,6,7,high
 IMG_6256 (1).mp4,laptop,True,desk,on the white desk in front of the user,"coconut water carton, secondary laptop",0,41,high
 IMG_6256 (1).mp4,coconut water carton,True,desk,on the white desk next to the laptop,laptop,0,29,high
 IMG_6256 (1).mp4,secondary laptop,True,desk,on the desk behind the main laptop,"laptop, drink can",0,17,high
