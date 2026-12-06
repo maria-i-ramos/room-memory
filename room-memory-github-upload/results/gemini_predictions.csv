@@ -112,6 +112,24 @@ IMG_4869 2.mp4,candle,True,media stand,on the white media stand under the televi
 IMG_4869 2.mp4,speaker,True,side table,on the top surface of the black wooden side table,"side table, magazines",2,8,high
 IMG_4869 2.mp4,coaster,True,coffee table,on top of the glass coffee table,coffee table,8,12,high
 IMG_4869 2.mp4,coffee table,True,floor,in the center of the living room floor,coaster,5,12,high
+IMG_4884.mp4,purse,True,hook,hanging on the over-the-door rack on the door,"coat, door",0,0,high
+IMG_4884.mp4,charger,True,wall outlet,plugged into the wall outlet near the baseboard,wall,1,1,high
+IMG_4884.mp4,yellow towel,True,door,hanging over the top of the door,door handle,2,3,high
+IMG_4884.mp4,kettle,True,nightstand,on top of the white nightstand beside the bed,bed,3,3,medium
+IMG_4885.mp4,white tumbler,True,nightstand,on the white nightstand beside the drink cup,"yellow drink cup, table lamp, picture frame",5,11,high
+IMG_4885.mp4,yellow drink cup,True,nightstand,on top of the white nightstand in front of the picture frame,"white tumbler, book, picture frame",6,8,high
+IMG_4885.mp4,book,True,nightstand,on the left edge of the white nightstand,"guitar case, picture frame, yellow drink cup",7,9,high
+IMG_4885.mp4,guitar case,True,floor,leaning against the wall beside the white nightstand,"pink yoga mat, white nightstand",9,10,high
+IMG_4885.mp4,pink yoga mat,True,floor,rolled up on the floor in front of the guitar case,"guitar case, white nightstand",9,10,high
+IMG_4885.mp4,white boots,True,floor,on the wooden floor near the wall,"white sneakers, beige clogs",2,2,high
+IMG_4886.mp4,water bottle,True,nightstand,on top of the white nightstand,"Taco Bell cup, picture frame, houseplant",0,2,high
+IMG_4886.mp4,Taco Bell cup,True,nightstand,on the white nightstand next to the water bottle,"water bottle, picture frame",0,2,high
+IMG_4886.mp4,yoga mat,True,floor,on the floor leaning against the white nightstand,nightstand,2,4,high
+IMG_4886.mp4,remote control,True,bed,on top of the pink striped duvet on the bed,"grey blanket, pink striped duvet",5,6,high
+IMG_4886.mp4,hair dryer brush,True,dresser,on top of the white dresser in front of the TV,"hair straightener, TV",7,8,high
+IMG_4886.mp4,hair straightener,True,dresser,on top of a black heat mat on the white dresser,"hair dryer brush, wallet, greeting card",7,9,high
+IMG_4886.mp4,wallet,True,dresser,on the heat mat on top of the white dresser next to the hair straightener,"hair straightener, diffuser",8,9,high
+IMG_4886.mp4,diffuser,True,dresser,on the left side of the white dresser,"wallet, greeting card",8,9,high
 IMG_4887.mp4,book,True,nightstand,on top of the white nightstand,"yellow drink cup, photo frame",0,1,high
 IMG_4887.mp4,yellow drink cup,True,nightstand,on top of the white nightstand next to the book,"book, photo frame",0,1,high
 IMG_4887.mp4,yoga mat,True,floor,standing on the floor next to the guitar case and nightstand,"guitar case, nightstand",1,2,high

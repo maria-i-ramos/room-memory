@@ -1,0 +1,94 @@
+{
+  "videos": [
+    "IMG_4885.mp4"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "white tumbler",
+        "found": true,
+        "surface": "nightstand",
+        "nearby_objects": [
+          "yellow drink cup",
+          "table lamp",
+          "picture frame"
+        ],
+        "location": "on the white nightstand beside the drink cup",
+        "first_seen_seconds": 5,
+        "last_seen_seconds": 11,
+        "confidence": "high"
+      },
+      {
+        "name": "yellow drink cup",
+        "found": true,
+        "surface": "nightstand",
+        "nearby_objects": [
+          "white tumbler",
+          "book",
+          "picture frame"
+        ],
+        "location": "on top of the white nightstand in front of the picture frame",
+        "first_seen_seconds": 6,
+        "last_seen_seconds": 8,
+        "confidence": "high"
+      },
+      {
+        "name": "book",
+        "found": true,
+        "surface": "nightstand",
+        "nearby_objects": [
+          "guitar case",
+          "picture frame",
+          "yellow drink cup"
+        ],
+        "location": "on the left edge of the white nightstand",
+        "first_seen_seconds": 7,
+        "last_seen_seconds": 9,
+        "confidence": "high"
+      },
+      {
+        "name": "guitar case",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "pink yoga mat",
+          "white nightstand"
+        ],
+        "location": "leaning against the wall beside the white nightstand",
+        "first_seen_seconds": 9,
+        "last_seen_seconds": 10,
+        "confidence": "high"
+      },
+      {
+        "name": "pink yoga mat",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "guitar case",
+          "white nightstand"
+        ],
+        "location": "rolled up on the floor in front of the guitar case",
+        "first_seen_seconds": 9,
+        "last_seen_seconds": 10,
+        "confidence": "high"
+      },
+      {
+        "name": "white boots",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "white sneakers",
+          "beige clogs"
+        ],
+        "location": "on the wooden floor near the wall",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 2,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"white tumbler\",\n      \"found\": true,\n      \"surface\": \"nightstand\",\n      \"nearby_objects\": [\n        \"yellow drink cup\",\n        \"table lamp\",\n        \"picture frame\"\n      ],\n      \"location\": \"on the white nightstand beside the drink cup\",\n      \"first_seen_seconds\": 5,\n      \"last_seen_seconds\": 11,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"yellow drink cup\",\n      \"found\": true,\n      \"surface\": \"nightstand\",\n      \"nearby_objects\": [\n        \"white tumbler\",\n        \"book\",\n        \"picture frame\"\n      ],\n      \"location\": \"on top of the white nightstand in front of the picture frame\",\n      \"first_seen_seconds\": 6,\n      \"last_seen_seconds\": 8,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"book\",\n      \"found\": true,\n      \"surface\": \"nightstand\",\n      \"nearby_objects\": [\n        \"guitar case\",\n        \"picture frame\",\n        \"yellow drink cup\"\n      ],\n      \"location\": \"on the left edge of the white nightstand\",\n      \"first_seen_seconds\": 7,\n      \"last_seen_seconds\": 9,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"guitar case\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"pink yoga mat\",\n        \"white nightstand\"\n      ],\n      \"location\": \"leaning against the wall beside the white nightstand\",\n      \"first_seen_seconds\": 9,\n      \"last_seen_seconds\": 10,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"pink yoga mat\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"guitar case\",\n        \"white nightstand\"\n      ],\n      \"location\": \"rolled up on the floor in front of the guitar case\",\n      \"first_seen_seconds\": 9,\n      \"last_seen_seconds\": 10,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"white boots\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\n        \"white sneakers\",\n        \"beige clogs\"\n      ],\n      \"location\": \"on the wooden floor near the wall\",\n      \"first_seen_seconds\": 2,\n      \"last_seen_seconds\": 2,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 14.98
+}
