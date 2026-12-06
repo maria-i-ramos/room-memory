@@ -1,0 +1,40 @@
+experiment,video,object_id,gt_present,gemini_visible,gt_room,gemini_room,gt_surface,gemini_surface,surface_correct,gemini_location_detail
+cross_room,IMG_2367.MOV,glasses,True,True,Original room,bedroom,white dresser,nightstand,False,on top of the black laptop on the small white nightstand cabinet
+cross_room,IMG_2367.MOV,keys,True,False,Original room,,bed,,False,
+cross_room,IMG_2367.MOV,original-bottle,True,True,Original room,bedroom,desk,desk,True,on the brown desk mat next to the desk lamp
+cross_room,IMG_2368.MOV,glasses,True,True,Second room,bedroom,white dresser,dresser,True,on top of the large white dresser near the pen and makeup bag
+cross_room,IMG_2368.MOV,keys,True,True,Second room,bedroom,desk,desk,True,on top of the white computer desk next to the computer monitor base
+cross_room,IMG_2368.MOV,original-bottle,True,True,Second room,bedroom,carpeted floor,floor,True,on the carpet floor near the full-length mirror and hair straightener
+cross_room,IMG_2369.MOV,glasses,True,True,Second room,bedroom,white dresser,dresser,True,on top of the large white dresser
+cross_room,IMG_2369.MOV,keys,True,True,Second room,bedroom,desk,desk,True,on top of the white computer desk near the computer monitor base
+cross_room,IMG_2369.MOV,original-bottle,True,True,Second room,bedroom,carpeted floor,floor,True,on the carpet floor near the mirror and papers
+cross_room,IMG_2369.MOV,red-bottle,True,True,Second room,bedroom,white dresser,dresser,True,on top of the large white dresser next to the vanity items
+cross_room,IMG_2370.MOV,original-bottle,False,False,Original room,,,,,
+cross_room,IMG_2370.MOV,red-bottle,True,True,Original room,bedroom,desk,desk,True,on the brown desk pad next to the silver laptop stand
+third_room,IMG_2652.MOV,glasses,False,False,"Third room (mantel, vanity desk, dresser, rug)",,,,,
+third_room,IMG_2652.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser
+third_room,IMG_2652.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,floor,True,on the carpet floor near the rug
+third_room,IMG_2652.MOV,remote,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser next to the laptop
+third_room,IMG_2652.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser
+third_room,IMG_2652.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,desk,desk,True,on top of the white desk
+third_room,IMG_2652.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug on the floor
+third_room,IMG_2652.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug near the teddy bear
+third_room,IMG_2652.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,chair,desk chair,False,on the seat of the white desk chair
+third_room,IMG_2653.MOV,glasses,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,mantel,mantel,True,on the fireplace mantel next to picture frames
+third_room,IMG_2653.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,mantel,mantel,True,on top of the fireplace mantel
+third_room,IMG_2653.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,floor,True,on the carpet floor near the rug
+third_room,IMG_2653.MOV,remote,True,False,"Third room (mantel, vanity desk, dresser, rug)",,dresser,,False,
+third_room,IMG_2653.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser
+third_room,IMG_2653.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,desk,desk,True,on top of the white desk
+third_room,IMG_2653.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug on the floor
+third_room,IMG_2653.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug near the teddy bear
+third_room,IMG_2653.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,chair,desk chair,False,on the seat of the white desk chair
+third_room,IMG_2654.MOV,glasses,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,mantel,mantel,True,on the fireplace mantel next to picture frames
+third_room,IMG_2654.MOV,third-room-red-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug on the floor
+third_room,IMG_2654.MOV,third-room-maroon-bottle,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser
+third_room,IMG_2654.MOV,remote,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug on the floor
+third_room,IMG_2654.MOV,third-room-dark-laptop,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,dresser,dresser,True,on top of the white dresser
+third_room,IMG_2654.MOV,third-room-camera,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,desk,desk,True,on top of the white desk
+third_room,IMG_2654.MOV,third-room-teddy-bear,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug on the floor
+third_room,IMG_2654.MOV,third-room-keys,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,rug,rug,True,on the patterned rug near the teddy bear
+third_room,IMG_2654.MOV,third-room-charger,True,True,"Third room (mantel, vanity desk, dresser, rug)",bedroom,chair,desk chair,False,on the seat of the white desk chair

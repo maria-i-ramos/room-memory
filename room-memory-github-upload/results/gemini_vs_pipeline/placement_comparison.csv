@@ -1,0 +1,8 @@
+dataset,method,correct,wrong,abstained,total,correct_of_all_percent,precision_when_answered_percent
+original_six,Gemini 3.6 Flash,38,0,1,39,97.4,100.0
+third_room,Gemini 3.6 Flash,8,0,12,20,40.0,100.0
+original_six,YOLOE simpler prompts,16,3,20,39,41.0,84.2
+original_six,YOLOE + SAM 3,16,1,22,39,41.0,94.1
+original_six,SAM 3 alone,20,0,19,39,51.3,100.0
+third_room,YOLOE,5,4,11,20,25.0,55.6
+third_room,YOLOE + SAM 3,5,0,15,20,25.0,100.0

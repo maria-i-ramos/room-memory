@@ -1,0 +1,11 @@
+experiment,metric,correct,total,accuracy_percent
+cross_room,Surface accuracy,9,11,81.8
+cross_room,Room accuracy,0,11,0.0
+cross_room,Movement accuracy,6,7,85.7
+cross_room,Final surface,4,4,100.0
+cross_room,Last verified clip,4,4,100.0
+third_room,Surface accuracy,22,26,84.6
+third_room,Room accuracy,0,26,0.0
+third_room,Movement accuracy,15,17,88.2
+third_room,Final surface,8,9,88.9
+third_room,Last verified clip,9,9,100.0

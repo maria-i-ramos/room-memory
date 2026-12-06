@@ -1,0 +1,60 @@
+dataset,video,object_id,object,actual_surface,gemini_object,gemini_surface,outcome,reason
+original_six,IMG_2133.MOV,glasses,eyeglasses,desk,glasses,desk,correct,matched
+original_six,IMG_2133.MOV,remote,remote control,desk,remote control,desk,correct,matched
+original_six,IMG_2133.MOV,camera,compact camera,desk,digital camera,desk,correct,matched
+original_six,IMG_2133.MOV,original-bottle,water bottle,desk,water bottle,desk,correct,matched
+original_six,IMG_2133.MOV,card-holder,card holder,desk,wallet,desk,correct,matched
+original_six,IMG_2133.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+original_six,IMG_2134.MOV,glasses,eyeglasses,bed,glasses,bed,correct,matched
+original_six,IMG_2134.MOV,remote,remote control,bed,remote control,bed,correct,matched
+original_six,IMG_2134.MOV,camera,compact camera,desk,camera,desk,correct,matched
+original_six,IMG_2134.MOV,original-bottle,water bottle,desk,water bottle,desk,correct,matched
+original_six,IMG_2134.MOV,card-holder,card holder,desk,wallet,desk,correct,matched
+original_six,IMG_2134.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+original_six,IMG_2135.MOV,glasses,eyeglasses,bed,glasses,bed,correct,matched
+original_six,IMG_2135.MOV,remote,remote control,bed,remote control,bed,correct,matched
+original_six,IMG_2135.MOV,camera,compact camera,desk,camera,desk,correct,matched
+original_six,IMG_2135.MOV,original-bottle,water bottle,dresser,water bottle,dresser,correct,matched
+original_six,IMG_2135.MOV,card-holder,card holder,desk,wallet,desk,correct,matched
+original_six,IMG_2135.MOV,keys,keys,bed,keys,bed,correct,matched
+original_six,IMG_2135.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+original_six,IMG_2136.MOV,glasses,eyeglasses,dresser,eyeglasses,dresser,correct,matched
+original_six,IMG_2136.MOV,remote,remote control,bed,remote control,bed,correct,matched
+original_six,IMG_2136.MOV,camera,compact camera,bed,camera,bed,correct,matched
+original_six,IMG_2136.MOV,original-bottle,water bottle,bed,water bottle,bed,correct,matched
+original_six,IMG_2136.MOV,keys,keys,dresser,lanyard with keys,dresser,correct,matched
+original_six,IMG_2136.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+original_six,IMG_2137.MOV,glasses,eyeglasses,dresser,eyeglasses,dresser,correct,matched
+original_six,IMG_2137.MOV,remote,remote control,rug,remote control,rug,correct,matched
+original_six,IMG_2137.MOV,camera,compact camera,bed,camera,bed,correct,matched
+original_six,IMG_2137.MOV,original-bottle,water bottle,bed,water bottle,bed,correct,matched
+original_six,IMG_2137.MOV,card-holder,card holder,rug,wallet,rug,correct,matched
+original_six,IMG_2137.MOV,keys,keys,dresser,,,abstained,object_not_reported
+original_six,IMG_2137.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+original_six,IMG_2138.MOV,glasses,eyeglasses,desk,glasses,desk,correct,matched
+original_six,IMG_2138.MOV,remote,remote control,dresser,remote control,dresser,correct,matched
+original_six,IMG_2138.MOV,camera,compact camera,dresser,camera,dresser,correct,matched
+original_six,IMG_2138.MOV,original-bottle,water bottle,bed,water bottle,bed,correct,matched
+original_six,IMG_2138.MOV,card-holder,card holder,bed,wallet,bed,correct,matched
+original_six,IMG_2138.MOV,keys,keys,desk,keys,desk,correct,matched
+original_six,IMG_2138.MOV,medicine-bottle,medicine bottle,desk,pill bottle,desk,correct,matched
+third_room,IMG_2652.MOV,third-room-red-bottle,red water bottle,dresser,,,abstained,ambiguous_identity
+third_room,IMG_2652.MOV,third-room-maroon-bottle,maroon water bottle,rug,,,abstained,ambiguous_identity
+third_room,IMG_2652.MOV,remote,remote control,dresser,,,abstained,object_not_reported
+third_room,IMG_2652.MOV,third-room-dark-laptop,laptop,dresser,,,abstained,ambiguous_laptop_identity
+third_room,IMG_2652.MOV,third-room-camera,camera,desk,,,abstained,object_not_reported
+third_room,IMG_2652.MOV,third-room-teddy-bear,teddy bear,rug,teddy bear,rug,correct,matched
+third_room,IMG_2652.MOV,third-room-keys,keys,rug,,,abstained,object_not_reported
+third_room,IMG_2653.MOV,third-room-maroon-bottle,maroon water bottle,rug,,,abstained,ambiguous_identity
+third_room,IMG_2653.MOV,remote,remote control,dresser,remote control,dresser,correct,matched
+third_room,IMG_2653.MOV,third-room-dark-laptop,laptop,dresser,,,abstained,ambiguous_laptop_identity
+third_room,IMG_2653.MOV,third-room-camera,camera,desk,,,abstained,object_not_reported
+third_room,IMG_2653.MOV,third-room-teddy-bear,teddy bear,rug,teddy bear,rug,correct,matched
+third_room,IMG_2653.MOV,third-room-keys,keys,rug,lanyard,rug,correct,matched
+third_room,IMG_2654.MOV,third-room-red-bottle,red water bottle,rug,red water bottle,rug,correct,matched
+third_room,IMG_2654.MOV,third-room-maroon-bottle,maroon water bottle,dresser,maroon water bottle,dresser,correct,matched
+third_room,IMG_2654.MOV,remote,remote control,rug,remote control,rug,correct,matched
+third_room,IMG_2654.MOV,third-room-dark-laptop,laptop,dresser,,,abstained,ambiguous_laptop_identity
+third_room,IMG_2654.MOV,third-room-camera,camera,desk,,,abstained,object_not_reported
+third_room,IMG_2654.MOV,third-room-teddy-bear,teddy bear,rug,teddy bear,rug,correct,matched
+third_room,IMG_2654.MOV,third-room-keys,keys,rug,,,abstained,object_not_reported

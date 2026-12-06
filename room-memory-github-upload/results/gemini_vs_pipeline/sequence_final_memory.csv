@@ -1,0 +1,14 @@
+experiment,object_id,last_verified_video,gemini_last_seen_video,verified_surface,gemini_final_surface,surface_correct,video_matches_last_verified
+cross_room,glasses,IMG_2369.MOV,IMG_2369.MOV,white dresser,dresser,True,True
+cross_room,keys,IMG_2369.MOV,IMG_2369.MOV,desk,desk,True,True
+cross_room,original-bottle,IMG_2369.MOV,IMG_2369.MOV,carpeted floor,floor,True,True
+cross_room,red-bottle,IMG_2370.MOV,IMG_2370.MOV,desk,desk,True,True
+third_room,glasses,IMG_2654.MOV,IMG_2654.MOV,mantel,mantel,True,True
+third_room,remote,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third_room,third-room-camera,IMG_2654.MOV,IMG_2654.MOV,desk,desk,True,True
+third_room,third-room-charger,IMG_2654.MOV,IMG_2654.MOV,chair,desk chair,False,True
+third_room,third-room-dark-laptop,IMG_2654.MOV,IMG_2654.MOV,dresser,dresser,True,True
+third_room,third-room-keys,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third_room,third-room-maroon-bottle,IMG_2654.MOV,IMG_2654.MOV,dresser,dresser,True,True
+third_room,third-room-red-bottle,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
+third_room,third-room-teddy-bear,IMG_2654.MOV,IMG_2654.MOV,rug,rug,True,True
