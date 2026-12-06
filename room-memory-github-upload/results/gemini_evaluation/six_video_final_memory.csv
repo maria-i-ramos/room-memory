@@ -1,0 +1,8 @@
+object,ground_truth_last_verified_video,gemini_last_seen_video,ground_truth_surface,gemini_final_surface,surface_correct,video_correct
+patterned eyeglasses,IMG_2138.MOV,IMG_2138.MOV,desk,desk,True,True
+remote control,IMG_2138.MOV,IMG_2138.MOV,dresser,white dresser,True,True
+compact camera,IMG_2138.MOV,IMG_2138.MOV,dresser,white dresser,True,True
+water bottle,IMG_2137.MOV,IMG_2138.MOV,bed,bed,True,False
+card holder,IMG_2138.MOV,IMG_2138.MOV,bed,bed,True,True
+keys on patterned lanyard,IMG_2138.MOV,IMG_2138.MOV,desk,desk,True,True
+medicine bottle,IMG_2138.MOV,IMG_2138.MOV,desk,desk,True,True

@@ -1,0 +1,30 @@
+video,object,ground_truth_surface,gemini_surface,gemini_visible,correct
+IMG_2133.MOV,patterned eyeglasses,desk,desk,True,True
+IMG_2134.MOV,patterned eyeglasses,bed,bed,True,True
+IMG_2135.MOV,patterned eyeglasses,bed,bed,True,True
+IMG_2136.MOV,patterned eyeglasses,dresser,white dresser,True,True
+IMG_2138.MOV,patterned eyeglasses,desk,desk,True,True
+IMG_2133.MOV,remote control,desk,desk,True,True
+IMG_2134.MOV,remote control,bed,bed,True,True
+IMG_2137.MOV,remote control,floor,floor,True,True
+IMG_2138.MOV,remote control,dresser,white dresser,True,True
+IMG_2133.MOV,compact camera,desk,desk,True,True
+IMG_2136.MOV,compact camera,bed,bed,True,True
+IMG_2137.MOV,compact camera,bed,bed,True,True
+IMG_2138.MOV,compact camera,dresser,white dresser,True,True
+IMG_2133.MOV,water bottle,desk,desk,True,True
+IMG_2135.MOV,water bottle,dresser,white dresser,True,True
+IMG_2136.MOV,water bottle,bed,bed,True,True
+IMG_2137.MOV,water bottle,bed,bed,True,True
+IMG_2133.MOV,card holder,desk,desk,True,True
+IMG_2137.MOV,card holder,floor,floor,True,True
+IMG_2138.MOV,card holder,bed,bed,True,True
+IMG_2135.MOV,keys on patterned lanyard,bed,bed,True,True
+IMG_2136.MOV,keys on patterned lanyard,dresser,white dresser,True,True
+IMG_2138.MOV,keys on patterned lanyard,desk,desk,True,True
+IMG_2133.MOV,medicine bottle,desk,desk,True,True
+IMG_2134.MOV,medicine bottle,desk,desk,True,True
+IMG_2135.MOV,medicine bottle,desk,desk,True,True
+IMG_2136.MOV,medicine bottle,desk,desk,True,True
+IMG_2137.MOV,medicine bottle,desk,desk,True,True
+IMG_2138.MOV,medicine bottle,desk,desk,True,True

@@ -1,0 +1,408 @@
+{
+  "model": "gemini-3.6-flash",
+  "videos": [
+    "IMG_2133.MOV",
+    "IMG_2134.MOV",
+    "IMG_2135.MOV",
+    "IMG_2136.MOV",
+    "IMG_2137.MOV",
+    "IMG_2138.MOV"
+  ],
+  "prompt": "\n    We are testing object memory across six room recordings.\n\n    The six videos above are in chronological order.\n\n    Your task is to track the SAME physical objects across\n    the recordings, even when they change locations.\n\n    Track these seven objects:\n    - glasses: patterned eyeglasses\n    - remote: remote control\n    - camera: compact camera\n    - water_bottle: water bottle\n    - card_holder: card holder\n    - keys: keys on patterned lanyard\n    - medicine_bottle: medicine bottle\n\n    PART 1: INDIVIDUAL RECORDINGS\n\n    For each of the six recordings, examine all seven objects.\n\n    For every object, report:\n    - object_id: use the exact ID from the list above\n    - visible: true if you can clearly see it, false if\n      you cannot see it, or null if you are unsure\n    - surface: desk, bed, white dresser, floor, etc.\n    - location: more detailed description if possible\n\n    If an object is not visible, use null for surface.\n    Not seeing an object does NOT prove it is absent.\n\n    Base each recording's observations only on that recording.\n    Do not copy a location from an earlier video.\n\n    PART 2: FINAL OBJECT MEMORY\n\n    After analyzing all six recordings, report the last\n    location where you actually saw each object.\n\n    For every object, report:\n    - object_id\n    - last_seen_video\n    - final_surface\n    - final_location\n    - confidence: low, medium, or high\n\n    Do not assume objects stay where they were last seen\n    if the video provides evidence that they moved.\n\n    PART 3: MOVEMENT SUMMARY\n\n    Describe the location changes you observed for each\n    object across the recordings.\n\n    Include objects that stayed in the same location.\n\n    Do not invent intermediate movements.\n    You may describe a change in placement across two clips\n    without claiming to have seen the physical movement.\n\n    RETURN ONLY VALID JSON:\n\n    {\n      \"recordings\": [\n        {\n          \"video\": \"IMG_2133.MOV\",\n          \"objects\": [\n            {\n              \"object_id\": \"glasses\",\n              \"visible\": null,\n              \"surface\": null,\n              \"location\": null\n            }\n          ]\n        }\n      ],\n      \"final_locations\": [\n        {\n          \"object_id\": \"glasses\",\n          \"last_seen_video\": null,\n          \"final_surface\": null,\n          \"final_location\": null,\n          \"confidence\": \"low\"\n        }\n      ],\n      \"movement_summary\": [\n        {\n          \"object_id\": \"glasses\",\n          \"changes\": [],\n          \"explanation\": \"\"\n        }\n      ]\n    }\n\n    The JSON example describes the format only.\n    Fill in predictions from the videos.\n\n    Include all six recordings and all seven objects\n    in each recording and final_locations.\n    ",
+  "predictions": {
+    "recordings": [
+      {
+        "video": "IMG_2133.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat on the lower left side"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat near the water bottle"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface next to card holder"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat near the plant"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface next to camera and pill bottle"
+          },
+          {
+            "object_id": "keys",
+            "visible": false,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface near the card holder"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2134.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the center of the brown bed duvet"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the upper left section of the bed duvet"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          },
+          {
+            "object_id": "keys",
+            "visible": false,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2135.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet near pillows"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the top of the white dresser"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet on the right side"
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2136.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the white dresser top near the jewelry stand"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "bed",
+            "location": "lying sideways on the brown bed duvet"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": false,
+            "surface": null,
+            "location": null
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the white dresser top on patterned lanyard"
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2137.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the white dresser top"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "floor",
+            "location": "on the patterned white rug on the floor"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "bed",
+            "location": "lying on the brown bed duvet"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": true,
+            "surface": "floor",
+            "location": "on the patterned white rug on the floor"
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the white dresser top on patterned lanyard"
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          }
+        ]
+      },
+      {
+        "video": "IMG_2138.MOV",
+        "objects": [
+          {
+            "object_id": "glasses",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat next to the keys"
+          },
+          {
+            "object_id": "remote",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on the top surface of the white dresser"
+          },
+          {
+            "object_id": "camera",
+            "visible": true,
+            "surface": "white dresser",
+            "location": "on top of the white dresser next to the heart box"
+          },
+          {
+            "object_id": "water_bottle",
+            "visible": true,
+            "surface": "bed",
+            "location": "lying on the brown bed duvet"
+          },
+          {
+            "object_id": "card_holder",
+            "visible": true,
+            "surface": "bed",
+            "location": "on the brown bed duvet next to the water bottle"
+          },
+          {
+            "object_id": "keys",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk mat on patterned lanyard next to glasses"
+          },
+          {
+            "object_id": "medicine_bottle",
+            "visible": true,
+            "surface": "desk",
+            "location": "on the desk surface"
+          }
+        ]
+      }
+    ],
+    "final_locations": [
+      {
+        "object_id": "glasses",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "desk",
+        "final_location": "on the desk mat next to the keys",
+        "confidence": "high"
+      },
+      {
+        "object_id": "remote",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "white dresser",
+        "final_location": "on top of the white dresser",
+        "confidence": "high"
+      },
+      {
+        "object_id": "camera",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "white dresser",
+        "final_location": "on top of the white dresser next to the heart box",
+        "confidence": "high"
+      },
+      {
+        "object_id": "water_bottle",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "bed",
+        "final_location": "lying on the brown bed duvet",
+        "confidence": "high"
+      },
+      {
+        "object_id": "card_holder",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "bed",
+        "final_location": "on the brown bed duvet next to the water bottle",
+        "confidence": "high"
+      },
+      {
+        "object_id": "keys",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "desk",
+        "final_location": "on the desk mat on patterned lanyard next to glasses",
+        "confidence": "high"
+      },
+      {
+        "object_id": "medicine_bottle",
+        "last_seen_video": "IMG_2138.MOV",
+        "final_surface": "desk",
+        "final_location": "on the desk surface",
+        "confidence": "high"
+      }
+    ],
+    "movement_summary": [
+      {
+        "object_id": "glasses",
+        "changes": [
+          "Moved from desk to bed between recording 1 and 2.",
+          "Moved from bed to white dresser between recording 3 and 4.",
+          "Moved from white dresser to desk between recording 5 and 6."
+        ],
+        "explanation": "Glasses were initially on the desk mat in video 1, seen on the bed duvet in videos 2 and 3, moved to the white dresser top in videos 4 and 5, and finally returned to the desk mat in video 6."
+      },
+      {
+        "object_id": "remote",
+        "changes": [
+          "Moved from desk to bed between recording 1 and 2.",
+          "Moved from bed to floor rug between recording 4 and 5.",
+          "Moved from floor rug to white dresser between recording 5 and 6."
+        ],
+        "explanation": "Remote started on the desk in video 1, was placed on the bed in videos 2, 3, and 4, dropped/placed onto the floor rug in video 5, and moved to the white dresser top in video 6."
+      },
+      {
+        "object_id": "camera",
+        "changes": [
+          "Moved from desk to bed between recording 3 and 4.",
+          "Moved from bed to white dresser between recording 5 and 6."
+        ],
+        "explanation": "Camera stayed on the desk through videos 1 to 3, moved onto the bed duvet in videos 4 and 5, and was placed on top of the white dresser in video 6."
+      },
+      {
+        "object_id": "water_bottle",
+        "changes": [
+          "Moved from desk to white dresser between recording 2 and 3.",
+          "Moved from white dresser to bed between recording 3 and 4."
+        ],
+        "explanation": "Water bottle was on the desk in videos 1 and 2, moved onto the white dresser in video 3, and then moved onto the bed duvet where it remained lying down for videos 4, 5, and 6."
+      },
+      {
+        "object_id": "card_holder",
+        "changes": [
+          "Moved from desk to floor rug between recording 3 and 5.",
+          "Moved from floor rug to bed between recording 5 and 6."
+        ],
+        "explanation": "Card holder was on the desk during videos 1 to 3, was not observed in video 4, appeared on the white floor rug in video 5, and moved to the bed duvet in video 6."
+      },
+      {
+        "object_id": "keys",
+        "changes": [
+          "First seen on bed in recording 3.",
+          "Moved from bed to white dresser between recording 3 and 4.",
+          "Moved from white dresser to desk between recording 5 and 6."
+        ],
+        "explanation": "Keys were not seen in videos 1 and 2, appeared on the bed in video 3, moved to the top of the white dresser in videos 4 and 5, and finally moved to the desk mat in video 6."
+      },
+      {
+        "object_id": "medicine_bottle",
+        "changes": [],
+        "explanation": "Medicine bottle remained in the same spot on the desk across all six recordings."
+      }
+    ]
+  },
+  "runtime_seconds": 71.16
+}
