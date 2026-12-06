@@ -1,0 +1,110 @@
+{
+  "videos": [
+    "IMG_2368.MOV"
+  ],
+  "model": "gemini-3.6-flash",
+  "prompt": "\n    We are testing how well Gemini identifies objects\n    and remembers their locations in room videos.\n\n    Watch the entire video carefully.\n\n    Identify the everyday objects you can see, especially\n    items someone might misplace, such as keys, glasses,\n    wallets, water bottles, chargers, phones, pencils,\n    laptops, and similar items.\n\n    Include furniture when it helps explain an\n    object's location.\n\n    For each object, return:\n    - name: the name of the object\n    - found: true\n    - surface: what the object is sitting on\n      (desk, floor, table, chair, bed, etc.)\n    - nearby_objects: other objects close to it\n    - location: a specific description of its location\n    - first_seen_seconds: when the object first appears\n    - last_seen_seconds: when the object was last visible\n    - confidence: low, medium, or high\n\n    If an object changes locations during the video,\n    report its last visible location.\n\n    If an object disappears behind something, do not\n    assume it has moved unless the video shows evidence.\n\n    Only report objects and spatial relationships that\n    are visually supported.\n\n    If the supporting surface is unclear, return null.\n\n    Do not invent objects or timestamps.\n\n    Return valid JSON in this format:\n\n    {\n        \"objects\": [\n            {\n                \"name\": \"water bottle\",\n                \"found\": true,\n                \"surface\": \"desk\",\n                \"nearby_objects\": [\"laptop\"],\n                \"location\": \"on the desk beside the laptop\",\n                \"first_seen_seconds\": 1,\n                \"last_seen_seconds\": 8,\n                \"confidence\": \"high\"\n            }\n        ]\n    }\n\n    The example only shows the JSON structure.\n    Do not assume that example objects are present.\n    ",
+  "predictions": {
+    "objects": [
+      {
+        "name": "glasses",
+        "found": true,
+        "surface": "dresser",
+        "nearby_objects": [
+          "cosmetic container",
+          "pouch",
+          "pen"
+        ],
+        "location": "on the top of the white dresser",
+        "first_seen_seconds": 0,
+        "last_seen_seconds": 1,
+        "confidence": "high"
+      },
+      {
+        "name": "keys",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "pen",
+          "computer monitor",
+          "office chair"
+        ],
+        "location": "on top of the white desk",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 3,
+        "confidence": "high"
+      },
+      {
+        "name": "water bottle",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "hair straightener",
+          "papers",
+          "flip flop"
+        ],
+        "location": "on the carpeted floor near the mirror and papers",
+        "first_seen_seconds": 4,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "hair straightener",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "hair dryer brush",
+          "papers",
+          "water bottle"
+        ],
+        "location": "on the floor beside papers and mirror base",
+        "first_seen_seconds": 4,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "hair dryer brush",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "hair straightener",
+          "mirror",
+          "power outlet"
+        ],
+        "location": "on the floor in front of the mirror",
+        "first_seen_seconds": 4,
+        "last_seen_seconds": 5,
+        "confidence": "high"
+      },
+      {
+        "name": "office chair",
+        "found": true,
+        "surface": "floor",
+        "nearby_objects": [
+          "desk",
+          "computer monitor"
+        ],
+        "location": "positioned at the desk",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 3,
+        "confidence": "high"
+      },
+      {
+        "name": "computer monitor",
+        "found": true,
+        "surface": "desk",
+        "nearby_objects": [
+          "keyboard",
+          "sticky notes",
+          "desk lamp"
+        ],
+        "location": "on top of the white desk",
+        "first_seen_seconds": 2,
+        "last_seen_seconds": 3,
+        "confidence": "high"
+      }
+    ]
+  },
+  "raw_response": "{\n  \"objects\": [\n    {\n      \"name\": \"glasses\",\n      \"found\": true,\n      \"surface\": \"dresser\",\n      \"nearby_objects\": [\"cosmetic container\", \"pouch\", \"pen\"],\n      \"location\": \"on the top of the white dresser\",\n      \"first_seen_seconds\": 0,\n      \"last_seen_seconds\": 1,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"keys\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\"pen\", \"computer monitor\", \"office chair\"],\n      \"location\": \"on top of the white desk\",\n      \"first_seen_seconds\": 2,\n      \"last_seen_seconds\": 3,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"water bottle\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\"hair straightener\", \"papers\", \"flip flop\"],\n      \"location\": \"on the carpeted floor near the mirror and papers\",\n      \"first_seen_seconds\": 4,\n      \"last_seen_seconds\": 5,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"hair straightener\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\"hair dryer brush\", \"papers\", \"water bottle\"],\n      \"location\": \"on the floor beside papers and mirror base\",\n      \"first_seen_seconds\": 4,\n      \"last_seen_seconds\": 5,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"hair dryer brush\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\"hair straightener\", \"mirror\", \"power outlet\"],\n      \"location\": \"on the floor in front of the mirror\",\n      \"first_seen_seconds\": 4,\n      \"last_seen_seconds\": 5,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"office chair\",\n      \"found\": true,\n      \"surface\": \"floor\",\n      \"nearby_objects\": [\"desk\", \"computer monitor\"],\n      \"location\": \"positioned at the desk\",\n      \"first_seen_seconds\": 2,\n      \"last_seen_seconds\": 3,\n      \"confidence\": \"high\"\n    },\n    {\n      \"name\": \"computer monitor\",\n      \"found\": true,\n      \"surface\": \"desk\",\n      \"nearby_objects\": [\"keyboard\", \"sticky notes\", \"desk lamp\"],\n      \"location\": \"on top of the white desk\",\n      \"first_seen_seconds\": 2,\n      \"last_seen_seconds\": 3,\n      \"confidence\": \"high\"\n    }\n  ]\n}",
+  "runtime_seconds": 14.31
+}

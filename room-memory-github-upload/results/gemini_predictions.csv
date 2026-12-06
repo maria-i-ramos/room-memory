@@ -56,6 +56,47 @@ IMG_2138.MOV,laptop stand,True,desk,on top of the black desk,"glasses, pill bott
 IMG_2138.MOV,glasses,True,desk,on the desk mat on the desk,"keys, pill bottle, laptop stand",5,8,high
 IMG_2138.MOV,pill bottle,True,desk,on the desk mat behind the glasses,"glasses, laptop stand",5,7,high
 IMG_2138.MOV,keys,True,desk,attached to a lanyard on the desk mat,"glasses, lanyard",7,8,high
+IMG_2367.MOV,water bottle,True,desk,on the black desk next to the desk lamp and computer monitor,"desk lamp, computer monitor",0,1,high
+IMG_2367.MOV,desk lamp,True,desk,on the left corner of the black desk,"water bottle, computer monitor",0,1,high
+IMG_2367.MOV,glasses,True,dresser,on top of the white dresser next to the candle,"candle, jewelry stand",2,3,high
+IMG_2367.MOV,leash,True,bed,lying on the brown bed spread near the foot of the bed,"laptop, blanket",5,6,high
+IMG_2367.MOV,laptop,True,bed,open on the bed near the pillows,"leash, stuffed animal, blanket",5,6,high
+IMG_2368.MOV,glasses,True,dresser,on the top of the white dresser,"cosmetic container, pouch, pen",0,1,high
+IMG_2368.MOV,keys,True,desk,on top of the white desk,"pen, computer monitor, office chair",2,3,high
+IMG_2368.MOV,water bottle,True,floor,on the carpeted floor near the mirror and papers,"hair straightener, papers, flip flop",4,5,high
+IMG_2368.MOV,hair straightener,True,floor,on the floor beside papers and mirror base,"hair dryer brush, papers, water bottle",4,5,high
+IMG_2368.MOV,hair dryer brush,True,floor,on the floor in front of the mirror,"hair straightener, mirror, power outlet",4,5,high
+IMG_2368.MOV,office chair,True,floor,positioned at the desk,"desk, computer monitor",2,3,high
+IMG_2368.MOV,computer monitor,True,desk,on top of the white desk,"keyboard, sticky notes, desk lamp",2,3,high
+IMG_2369.MOV,eyeglasses,True,dresser,on the top surface of the white dresser,"scrunchies, red water bottle",0,1,high
+IMG_2369.MOV,red water bottle,True,dresser,on top of the white dresser next to the makeup organizer,"headband, makeup organizer, eyeglasses",1,2,high
+IMG_2369.MOV,white office chair,True,floor,positioned in front of the white desk,desk,3,4,high
+IMG_2369.MOV,keys,True,desk,on the surface of the white desk in front of the monitor,"green pen, computer monitor",3,4,high
+IMG_2369.MOV,green pen,True,desk,on the white desk next to the keys,"keys, desk lamp",3,4,high
+IMG_2369.MOV,hair straightener,True,floor,on the carpet floor next to the full-length mirror,"full-length mirror, papers",5,5,high
+IMG_2369.MOV,maroon water bottle,True,floor,standing upright on the carpet floor,"papers, full-length mirror",5,5,high
+IMG_2652.MOV,charger,True,chair,on the seat of the white desk chair,jacket,0,3,high
+IMG_2652.MOV,jacket,True,chair,draped over the back of the white desk chair,charger,2,3,high
+IMG_2652.MOV,teddy bear,True,rug,lying on the rug in the middle of the room,lanyard,3,9,high
+IMG_2652.MOV,tote bag,True,carpet,on the floor between the dresser and the bedroom door,"dresser, door",4,7,high
+IMG_2652.MOV,laptop,True,dresser,on top of the white dresser,"water bottle, lamp",6,9,high
+IMG_2652.MOV,water bottle,True,rug,standing on the patterned rug near the door,"door, trash can",9,11,high
+IMG_2653.MOV,red water bottle,True,mantelpiece,on the right side of the fireplace mantelpiece,"small pouch, mirror",0,1,high
+IMG_2653.MOV,eyeglasses,True,mantelpiece,on the fireplace mantelpiece in front of framed photos,"framed photo, small pouch",1,2,high
+IMG_2653.MOV,laptop charger,True,chair,on the seat of the white desk chair,"blue jacket, desk",5,6,high
+IMG_2653.MOV,teddy bear,True,rug,lying on the patterned rug on the floor,"lanyard, tote bag",7,9,high
+IMG_2653.MOV,lanyard,True,rug,on the patterned rug next to the teddy bear,teddy bear,7,8,high
+IMG_2653.MOV,tote bag,True,floor,on the carpeted floor in the corner next to the white dresser,"dresser, rug",7,9,high
+IMG_2653.MOV,remote control,True,dresser,on top of the white dresser next to a sweatshirt,"laptop, white sweatshirt",10,10,high
+IMG_2653.MOV,laptop,True,dresser,closed on top of the white dresser,"remote control, lamp",10,11,high
+IMG_2654.MOV,maroon water bottle,True,dresser,on the left side of the white dresser,laptop,0,1,high
+IMG_2654.MOV,laptop,True,dresser,on top of the white dresser,maroon water bottle,0,1,high
+IMG_2654.MOV,tote bag,True,floor,on the floor next to the white dresser and near the door,"dresser, door",1,3,high
+IMG_2654.MOV,teddy bear,True,rug,on the rug in the middle of the room,"red water bottle, remote control",2,4,high
+IMG_2654.MOV,red water bottle,True,rug,on the rug near the teddy bear,"teddy bear, remote control",2,4,high
+IMG_2654.MOV,remote control,True,rug,on the rug on the floor,red water bottle,2,4,high
+IMG_2654.MOV,charger,True,chair,sitting on the white chair cushion,blue jacket,5,6,high
+IMG_2654.MOV,glasses,True,mantel,on top of the fireplace mantle near picture frames,picture frames,8,8,high
 IMG_4203.mp4,remote control,True,table,on the left side of the table,glasses,0,5,high
 IMG_4203.mp4,glasses,True,table,in the middle of the table,"remote control, keychain",1,12,high
 IMG_4203.mp4,keychain,True,table,on the right side of the table,glasses,11,15,high
