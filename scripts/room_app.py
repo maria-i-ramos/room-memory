@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 from visual_memory.last_seen import object_name
-from visual_memory.object_reid import ClipEncoder, IdentityMatcher
+from visual_memory.object_reid import ClipEncoder, DinoEncoder, IdentityMatcher
 from visual_memory.pipeline_config import CONFIRMABLE_SURFACES, DEFAULT_YOLOE_MODEL, ITEM_PROMPTS
 from visual_memory.process import process_video
 from visual_memory.room_index import (
@@ -30,7 +30,8 @@ from visual_memory.search import resolve_query
 from visual_memory.surface_references import SurfaceReferences
 
 
-def process_queue(root, device, stop, surface_references=None, identity_matcher=None, reuse_model=False):
+def process_queue(root, device, stop, surface_references=None, identity_matcher=None, reuse_model=False,
+                  *, surface_model=None):
     while not stop.is_set():
         with connect(root) as db:
             clip = db.execute("""
@@ -53,7 +54,7 @@ def process_queue(root, device, stop, surface_references=None, identity_matcher=
                 with (run / "processing.log").open("w") as log:
                     try:
                         summary = process_video(video, run, model=PROJECT / DEFAULT_YOLOE_MODEL, device=device,
-                                                include_bottle_candidates=bottles)
+                                                include_bottle_candidates=bottles, surface_model=surface_model)
                         log.write(f"Done {summary}\n")
                     except Exception:
                         import traceback
@@ -66,6 +67,8 @@ def process_queue(root, device, stop, surface_references=None, identity_matcher=
                 ]
                 if bottles:
                     command.append("--include-bottle-candidates")
+                if surface_model is not None:
+                    command.extend(["--surface-model", str(surface_model)])
                 with (run / "processing.log").open("w") as log:
                     subprocess.run(command, cwd=PROJECT, stdout=log, stderr=subprocess.STDOUT,
                                    check=True, timeout=1800)
@@ -142,16 +145,31 @@ def create_app(root, reid_enabled=False):
         latest, located = latest_sightings(history)
         selected_id = request.args.get("sighting", type=int)
         selected = next((row for row in history if row["id"] == selected_id), None)
+        comparison_source = selected or located or latest
+        category_sighting = None
+        if category and comparison_source:
+            category_sighting = next(
+                (row["id"] for row in sighting_history(root, category)
+                 if row["clip_id"] == comparison_source["clip_id"]),
+                None,
+            )
         shown = [row for row in (located, latest, selected) if row is not None]
+        with connect(root) as db:
+            rooms = db.execute("""
+                SELECT DISTINCT room FROM clips WHERE room IS NOT NULL AND trim(room) != ''
+                ORDER BY room COLLATE NOCASE, room
+            """).fetchall()
         return render_template(
             "room.html", query=query, label=label, latest=latest, located=located,
             history=history, selected=selected, category=category, category_search=category_search,
+            category_sighting=category_sighting,
             items=ITEM_PROMPTS, surfaces=sorted(CONFIRMABLE_SURFACES),
             overview=[] if query else overview(),
             alternates=alternate_frames_for(root, {row["id"] for row in shown}),
             unseen=unseen_since(root, located),
             upload_token=session["upload_token"],
             reid_enabled=reid_enabled, remembered=belonging_names(root),
+            rooms=[row["room"] for row in rooms],
             now=datetime.now().strftime("%Y-%m-%dT%H:%M"),
         )
 
@@ -159,6 +177,32 @@ def create_app(root, reid_enabled=False):
         token = session.get("upload_token")
         if not token or not hmac.compare_digest(token, request.form.get("upload_token", "")):
             abort(400, "Refresh the local app before submitting this form.")
+
+    @app.post("/rooms/rename")
+    def rename_room():
+        check_form_token()
+        current = request.form.get("current_room", "")
+        new = " ".join(request.form.get("new_room", "").split())
+        if not current or not new or len(new) > 80:
+            flash("Choose a room and enter a new name up to 80 characters.")
+        else:
+            with connect(root) as db:
+                db.execute("BEGIN IMMEDIATE")
+                rooms = {row["room"] for row in db.execute(
+                    "SELECT DISTINCT room FROM clips WHERE room IS NOT NULL"
+                )}
+                if current not in rooms:
+                    flash("That room no longer exists. Choose a room from the updated list.")
+                elif current == new:
+                    flash("Enter a different room name.")
+                elif any(room.casefold() == new.casefold() for room in rooms - {current}):
+                    flash("That name is already used by another room. Choose a different name.")
+                else:
+                    db.execute("UPDATE clips SET room = ? WHERE room = ?", (new, current))
+                    flash(f"Renamed {current} to {new}.")
+        return redirect(url_for("home", q=request.form.get("q") or None,
+                                category=request.form.get("category") or None,
+                                sighting=request.form.get("sighting", type=int)), code=303)
 
     @app.post("/upload")
     def upload():
@@ -321,15 +365,25 @@ def main():
     parser.add_argument("--device", choices=["cpu", "mps"], default="cpu")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--surface-references", type=Path, help="Folder with cropped bed and rug examples")
+    parser.add_argument("--surface-model", type=Path, metavar="SAM3_CHECKPOINT",
+                        help="Use SAM 3 to detect bed, desk, dresser and rug in new uploads")
     parser.add_argument("--reuse-model", action="store_true",
                         help="Keep YOLOE loaded between uploads (faster; a model crash then stops the app)")
     parser.add_argument("--reid-weights", type=Path, help="Local CLIP ViT-B/32 weights for remembering named items")
+    parser.add_argument("--reid-encoder", choices=["clip", "dino"], default="clip",
+                        help="Appearance encoder for named items. DINOv2 uses cached timm weights.")
     args = parser.parse_args()
-    matcher = None
-    if args.reid_weights:
+    surface_model = args.surface_model.resolve() if args.surface_model is not None else None
+    if surface_model is not None and not surface_model.is_file():
+        parser.error(f"Missing SAM 3 checkpoint: {surface_model}. See START_HERE.md.")
+    encoder = None
+    if args.reid_encoder == "dino":
+        encoder = DinoEncoder()
+    elif args.reid_weights:
         if not args.reid_weights.is_file():
             parser.error(f"Missing CLIP weights: {args.reid_weights}")
-        matcher = IdentityMatcher(ClipEncoder(args.reid_weights.resolve()))
+        encoder = ClipEncoder(args.reid_weights.resolve())
+    matcher = IdentityMatcher(encoder) if encoder is not None else None
     try:
         references = SurfaceReferences(args.surface_references) if args.surface_references else None
     except ValueError as exc:
@@ -347,7 +401,9 @@ def main():
         with connect(root) as db:
             db.execute("UPDATE clips SET status = 'queued' WHERE status = 'processing'")
         stop = threading.Event()
-        worker = threading.Thread(target=process_queue, args=(root, args.device, stop, references, matcher, args.reuse_model), daemon=True)
+        worker = threading.Thread(target=process_queue,
+                                  args=(root, args.device, stop, references, matcher, args.reuse_model),
+                                  kwargs={"surface_model": surface_model}, daemon=True)
         worker.start()
         try:
             create_app(root, reid_enabled=matcher is not None).run(host="127.0.0.1", port=args.port, use_reloader=False)

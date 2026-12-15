@@ -63,7 +63,8 @@ def test_model_is_loaded_once_when_reused_and_separately_per_prompt_set(tmp_path
     assert len(fake_ultralytics) == 2
 
 
-def test_process_video_writes_the_files_the_indexer_expects(tmp_path, monkeypatch):
+@pytest.mark.parametrize("hybrid", [False, True])
+def test_process_video_writes_the_files_the_indexer_expects(tmp_path, monkeypatch, hybrid):
     video = tmp_path / "room.avi"
     writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"MJPG"), 6, (64, 48))
     if not writer.isOpened():
@@ -71,18 +72,26 @@ def test_process_video_writes_the_files_the_indexer_expects(tmp_path, monkeypatc
     for i in range(18):
         writer.write(np.full((48, 64, 3), i * 10, np.uint8))
     writer.release()
-    seen = {}
+    seen = []
 
     def fake_detect(frames, folder, **options):
-        seen.update(options)
-        return [{"label": "desk", "confidence": 0.9, "timestamp_seconds": 0.0, "source_frame_index": 0,
-                 "xyxy": [0, 0, 10, 10]}]
+        seen.append(options)
+        labels = ["bed"] if options["model_name"] == "sam3.pt" else ["keys", "desk"]
+        return [{"label": label, "confidence": 0.9, "timestamp_seconds": 0.0, "source_frame_index": 0,
+                 "xyxy": [0, 0, 10, 10]} for label in labels]
 
     monkeypatch.setattr(process, "detect_objects", fake_detect)
     summary = process.process_video(video, tmp_path / "out", model="yoloe-11l-seg.pt", device="cpu",
-                                    include_bottle_candidates=True)
-    assert seen["reuse_model"] is True and "bottle" in seen["prompts"] and seen["device"] == "cpu"
+                                    include_bottle_candidates=True, surface_model="sam3.pt" if hybrid else None)
+    assert seen[0]["reuse_model"] is True and "bottle" in seen[0]["prompts"] and seen[0]["device"] == "cpu"
     for name in ("video_info.json", "frames.json", "detections.json", "summary.json"):
         assert (tmp_path / "out" / name).is_file()
     assert summary["frames_processed"] == len(list((tmp_path / "out" / "frames").glob("*.jpg"))) >= 5
-    assert summary["labels_seen"] == ["desk"]
+    if hybrid:
+        assert "desk" not in seen[0]["prompts"]
+        assert list(seen[1]["prompts"]) == ["bed", "desk", "dresser", "rug"]
+        assert summary["surface_model"] == "sam3.pt"
+        assert summary["labels_seen"] == ["bed", "keys"]
+    else:
+        assert len(seen) == 1
+        assert summary["labels_seen"] == ["desk", "keys"]

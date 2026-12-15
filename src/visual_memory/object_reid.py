@@ -139,16 +139,21 @@ class IdentityMatcher:
     def __init__(self, encoder):
         self.encoder = encoder
         self.references = {}
+        self.color_encoder = ColorEncoder()
+        self.color_references = {}
 
     def match(self, run, detections, belongings, min_crop_quality=MIN_CROP_QUALITY):
         """Return known identities with automatic or review candidates for one clip.
 
         Crops whose quality (see crop_quality) is below min_crop_quality are not matched. The default
         of 0 keeps every crop.
+        When multiple saved items compete for a detection, blend appearance and color equally.
         """
         by_label = defaultdict(set)
-        owners, vectors = [], []
+        owners, paths, vectors = [], [], []
         for key, belonging in belongings.items():
+            if not belonging["references"]:
+                continue
             for label in belonging["labels"]:
                 by_label[label].add(key)
             for path in belonging["references"]:
@@ -156,6 +161,7 @@ class IdentityMatcher:
                     with Image.open(path) as image:
                         self.references[path] = self.encoder.encode([image.convert("RGB")])[0]
                 owners.append(key)
+                paths.append(path)
                 vectors.append(self.references[path])
         if not vectors:
             return {}
@@ -177,10 +183,24 @@ class IdentityMatcher:
                 candidates.append(detection)
 
         accepted, review = defaultdict(list), {}
+        color_references = None
         for start in range(0, len(images), 16):
-            scores = self.encoder.encode(images[start:start + 16]) @ references.T
-            for detection, similarities in zip(candidates[start:start + 16], scores):
-                eligible = by_label[detection["label"].casefold()]
+            batch = images[start:start + 16]
+            batch_detections = candidates[start:start + 16]
+            eligible_items = [by_label[detection["label"].casefold()] for detection in batch_detections]
+            scores = self.encoder.encode(batch) @ references.T
+            competing = [i for i, eligible in enumerate(eligible_items) if len(eligible) > 1]
+            if competing:
+                if color_references is None:
+                    for path in paths:
+                        if path not in self.color_references:
+                            with Image.open(path) as image:
+                                self.color_references[path] = self.color_encoder.encode([image])[0]
+                    color_references = np.asarray([self.color_references[path] for path in paths])
+                color_scores = self.color_encoder.encode([batch[i] for i in competing]) @ color_references.T
+                scores[competing] = (scores[competing] + color_scores) / 2
+
+            for detection, similarities, eligible in zip(batch_detections, scores, eligible_items):
                 ranked = sorted(
                     ((max(float(s) for s, owner in zip(similarities, owners) if owner == key), key)
                      for key in eligible), reverse=True,

@@ -114,9 +114,6 @@
   .sighting.review { border-color: var(--amber-line); }
   .sighting.review .sighting-body { background: linear-gradient(180deg, #fffaf0, var(--card) 60%); }
   .review-q { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
-  .similarity { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: var(--ink-2); }
-  .meter { flex: 1; max-width: 160px; height: 6px; background: var(--gray-soft); border-radius: 99px; overflow: hidden; }
-  .meter span { display: block; height: 100%; background: var(--amber); border-radius: inherit; }
 
   .callout { padding: .7rem .9rem; border-radius: 12px; background: var(--amber-soft); border: 1px solid var(--amber-line);
              color: #6b4309; font-size: .9rem; }
@@ -195,8 +192,8 @@
   .dlg-head h2 { font-size: 1.25rem; }
   .x { background: none; border: 0; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.3rem; color: var(--ink-2); }
   .x:hover { background: var(--paper); }
-  #upload-dialog { width: min(560px, 100% - 2rem); }
-  #upload-dialog form { padding: .6rem 1.4rem 1.4rem; display: grid; gap: 1rem; }
+  #upload-dialog, #rooms-dialog { width: min(560px, 100% - 2rem); }
+  #upload-dialog form, #rooms-dialog form { padding: .6rem 1.4rem 1.4rem; display: grid; gap: 1rem; }
   .drop { position: relative; border: 2px dashed var(--line-2); border-radius: 14px; padding: 1.6rem 1rem; text-align: center; display: grid; gap: .35rem;
           justify-items: center; background: var(--paper); transition: border-color .15s, background .15s; }
   .drop.over, .drop:focus-within { border-color: var(--green); background: var(--green-soft); }
@@ -268,7 +265,7 @@
 {%- endmacro %}
 {% macro meta(sighting) %}
   <div class="meta">
-    <span title="{{ sighting.recorded_at | recorded }}"><svg><use href="#i-clock"/></svg>{{ (sighting.recorded_at | ago) or 'Date unavailable' }}</span>
+    <span title="{{ sighting.recorded_at | ago }}"><svg><use href="#i-clock"/></svg>{{ (sighting.recorded_at | recorded) or 'Date unavailable' }}</span>
     <span><svg><use href="#i-video"/></svg>{{ sighting.name }} at {{ '%.1f' | format(sighting.seconds) }}s</span>
     {% if sighting.room %}<span><svg><use href="#i-pin"/></svg>{{ sighting.room }}</span>{% endif %}
   </div>
@@ -363,8 +360,7 @@
           <div class="small">
             <div>{{ badge(sighting) }}</div>
             {% if sighting.identity_similarity is not none %}
-              <div class="similarity" style="margin-top:.35rem">Looks {{ '%d' | format(sighting.identity_similarity * 100) }}% like your photos
-                <span class="meter"><span style="width: {{ '%d' | format(sighting.identity_similarity * 100) }}%"></span></span></div>
+              <p style="margin-top:.35rem">Photo similarity score {{ '%.2f' | format(sighting.identity_similarity) }}</p>
             {% endif %}
           </div>
         </div>
@@ -432,6 +428,9 @@
       <strong class="serif">Room Memory</strong>
     </a>
     <button type="button" class="queue-pill" id="queue-pill" aria-live="polite"><span class="spinner"></span><span id="queue-text">Processing</span></button>
+    {% if rooms %}
+    <button type="button" class="btn ghost" data-open="rooms-dialog" aria-label="Rename room"><svg><use href="#i-pin"/></svg><span>Rename room</span></button>
+    {% endif %}
     <button type="button" class="btn" data-open="upload-dialog"><svg><use href="#i-plus"/></svg><span>Add recording</span></button>
   </div>
 </header>
@@ -463,7 +462,7 @@
       <div class="stack">
         {% if category %}
           <p class="scope">Showing only your <strong>{{ label }}</strong>, matched by photo.
-            <a href="{{ url_for('home', q=category, category=1) }}">Show any {{ category }} instead</a></p>
+            <a href="{{ url_for('home', q=category, category=1, sighting=category_sighting) }}">Show any {{ category }} instead</a></p>
         {% elif category_search %}
           <p class="scope">Showing any <strong>{{ label }}</strong> the detector found.</p>
         {% endif %}
@@ -566,7 +565,9 @@
       <div class="field">
         <label for="room">Room <span class="muted" style="font-weight:400">(optional)</span></label>
         <input class="input" id="room" name="room" maxlength="80" placeholder="Bedroom" list="room-names">
-        <datalist id="room-names"></datalist>
+        <datalist id="room-names">
+          {% for room in rooms %}<option value="{{ room }}"></option>{% endfor %}
+        </datalist>
       </div>
     </div>
     <div style="display:flex;gap:.6rem;align-items:center">
@@ -580,6 +581,34 @@
     <ul id="clips"><li>Loading recordings…</li></ul>
   </div>
 </dialog>
+
+{% if rooms %}
+<dialog id="rooms-dialog" aria-labelledby="rooms-title">
+  <div class="dlg-head">
+    <h2 id="rooms-title" class="serif">Rename a room</h2>
+    <button type="button" class="x" data-close aria-label="Close">×</button>
+  </div>
+  <form action="{{ url_for('rename_room') }}" method="post">
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <input type="hidden" name="q" value="{{ query }}">
+    {% if category_search %}<input type="hidden" name="category" value="1">{% endif %}
+    {% if selected %}<input type="hidden" name="sighting" value="{{ selected.id }}">{% endif %}
+    <div class="field">
+      <label for="current-room">Current room</label>
+      <select class="input" id="current-room" name="current_room" required>
+        <option value="">Choose a room</option>
+        {% for room in rooms %}<option value="{{ room }}">{{ room }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="new-room">New name</label>
+      <input class="input" id="new-room" name="new_room" maxlength="80" required aria-describedby="rename-scope">
+      <p class="hint" id="rename-scope">Applies to every recording labeled with this room.</p>
+    </div>
+    <div><button class="btn">Save room name</button></div>
+  </form>
+</dialog>
+{% endif %}
 
 <dialog id="lightbox" aria-label="Enlarged frame">
   <button type="button" class="x" data-close aria-label="Close">×</button>
@@ -654,8 +683,6 @@
         document.querySelector(".toasts").append(toast);
       }
       wasBusy = busy.length > 0;
-      const rooms = [...new Set(rows.map(row => row.room).filter(Boolean))];
-      document.getElementById("room-names").replaceChildren(...rooms.map(room => Object.assign(document.createElement("option"), {value: room})));
       const entries = rows.map(row => {
         const entry = document.createElement("li");
         const text = document.createElement("div");

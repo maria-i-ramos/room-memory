@@ -69,6 +69,28 @@ def test_not_seen_since_hint_appears_on_the_answer_and_the_overview(root, make_r
     assert "not seen there since" in page(client)
 
 
+def test_rename_room_updates_recordings_and_sightings(root, make_run):
+    ri.index_run(root, make_run("a", [BOTTLE_ON_DESK] * 4), room="Original room", recorded_at=1)
+    ri.index_run(root, make_run("b", [DESK_ONLY] * 4), room="Original room", recorded_at=2)
+    ri.index_run(root, make_run("c", [DESK_ONLY] * 4), room="Second room", recorded_at=3)
+    client, token = client_for(root)
+    assert 'data-open="rooms-dialog"' in page(client, q="water bottle")
+
+    fields = {"current_room": "Original room", "new_room": "  My   bedroom  ", "q": "water bottle"}
+    assert client.post("/rooms/rename", data=fields).status_code == 400
+    conflict = client.post("/rooms/rename", data={**fields, "upload_token": token, "new_room": "second ROOM"},
+                           follow_redirects=True)
+    assert "already used by another room" in conflict.get_data(as_text=True)
+    assert [row["room"] for row in client.get("/clips").json] == ["Second room", "Original room", "Original room"]
+
+    response = client.post("/rooms/rename", data={**fields, "upload_token": token}, follow_redirects=True)
+    html = response.get_data(as_text=True)
+    assert "in My bedroom" in html and "Worth a look" in html and "b.MOV" in html
+    assert '<option value="My bedroom"></option>' in html
+    assert 'value="Original room"' not in html
+    assert [row["room"] for row in client.get("/clips").json] == ["Second room", "My bedroom", "My bedroom"]
+
+
 def test_forms_need_the_token_and_validate_input(root, make_run):
     ri.index_run(root, make_run("a", [BOTTLE_ON_DESK] * 4), room="Bedroom", recorded_at=1)
     client, token = client_for(root)
@@ -124,6 +146,7 @@ def test_remember_then_review_then_dismiss(root, make_run):
                            data={"upload_token": token, "name": "Blue bottle", "query": "water bottle"})
     assert response.status_code == 303
     assert "Blue bottle" in page(client)
+    first_category_id = located["id"]
 
     # A later recording with one uncertain look-alike: the named search offers it for review only.
     matcher = IdentityMatcher(SameVectorEncoder())
@@ -131,10 +154,16 @@ def test_remember_then_review_then_dismiss(root, make_run):
                  room="Bedroom", recorded_at=2_000, identity_matcher=matcher)
     html = page(client, q="Blue bottle")
     assert "Is this your Blue bottle?" in html and "Not this item" in html and "Yes, that" in html
+    assert "Photo similarity score 1.00" in html
     assert "Last confirmed" not in html or "On the desk" in html  # the earlier answer is still there
 
     candidate = next(row for row in ri.sighting_history(root, ri.resolve_belonging(root, "Blue bottle")["key"])
                      if row["identity_status"] == "review")
+    newest_category, _ = ri.find_sightings(root, "water bottle")
+    assert newest_category["id"] != first_category_id
+    assert f'category=1&amp;sighting={first_category_id}">Show any water bottle' in html
+    selected = page(client, q="Blue bottle", sighting=candidate["id"])
+    assert f'category=1&amp;sighting={newest_category["id"]}">Show any water bottle' in selected
     assert client.post(f"/sightings/{candidate['id']}/dismiss", data={"upload_token": token}).status_code == 303
     assert "Is this your Blue bottle?" not in page(client, q="Blue bottle")
 
