@@ -45,11 +45,11 @@ def one_label_per_region(covering):
 
 
 def supporting_surfaces(items, obj, surfaces, use_masks):
-    covering = one_label_per_region(_covering_items(items, obj, surfaces, use_masks))
-    matches = {item["label"].casefold() for item in covering}
-    if "floor" in matches and matches & FLOOR_YIELDS_TO:
-        matches = matches - {"floor"}
-    return matches
+    covering = _covering_items(items, obj, surfaces, use_masks)
+    # Give the bed or rug priority before a higher-confidence floor can suppress it.
+    if any(item["label"].casefold() in FLOOR_YIELDS_TO for item in covering):
+        covering = [item for item in covering if item["label"].casefold() != "floor"]
+    return {item["label"].casefold() for item in one_label_per_region(covering)}
 
 
 def _covering_items(items, obj, surfaces, use_masks):

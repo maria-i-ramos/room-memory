@@ -109,3 +109,28 @@ def test_matcher_default_ignores_quality_but_can_filter(tmp_path):
     everything = matcher.match(folder, detections, belongings, min_crop_quality=0)
     nothing = matcher.match(folder, detections, belongings, min_crop_quality=0.99)
     assert nothing == {} and set(everything) <= {"red", "maroon"}
+
+
+def test_matcher_uses_color_only_when_saved_items_compete(tmp_path):
+    class SameAppearance:
+        def encode(self, images):
+            return np.tile([1.0, 0.0], (len(images), 1))
+
+    red = (200, 30, 30)
+    blue = (30, 40, 200)
+    detections = make_clip(tmp_path, "run", [([60, 50, 110, 220], red)] * 2)
+    belongings = {}
+    for name, color in (("red", red), ("blue", blue)):
+        reference = tmp_path / f"{name}.png"
+        solid(color).save(reference)
+        belongings[name] = {"labels": {"bottle"}, "references": [reference]}
+
+    matcher = IdentityMatcher(SameAppearance())
+    run = tmp_path / "run"
+    single = matcher.match(run, detections, {"blue": belongings["blue"]})
+    assert single["blue"][0] == "matched"
+    assert not matcher.color_references
+
+    competing = matcher.match(run, detections, belongings)
+    assert set(competing) == {"red"}
+    assert competing["red"][0] == "matched"

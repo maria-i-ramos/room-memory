@@ -10,7 +10,7 @@ from PIL import Image
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 
-from visual_memory.object_reid import ClipEncoder, IdentityMatcher
+from visual_memory.object_reid import ClipEncoder, DinoEncoder, IdentityMatcher
 from visual_memory.room_index import (
     add_reference_photo, confirm_surface, find_sightings, index_run, initialize,
     remember_item, resolve_belonging,
@@ -55,15 +55,18 @@ def main():
                         "data/room-app/reid-references-multiview/water-bottle/reference.jpg")
     parser.add_argument("--reid-weights", type=Path,
                         default=PROJECT / "weights/clip/ViT-B-32.pt")
+    parser.add_argument("--reid-encoder", choices=["clip", "dino"], default="clip",
+                        help="Appearance encoder for named items in the replay")
     args = parser.parse_args()
     recordings = json.loads(CHECKLIST.read_text())
     runs = [args.runs / Path(record["file"]).stem for record in recordings]
     for run in [args.enrollment_run, *runs]:
         if not (run / "detections.json").is_file() or not (run / "frames").is_dir():
             parser.error(f"Missing detections or sampled frames in {run}")
-    for path in (args.standing_photo, args.reid_weights):
-        if not path.is_file():
-            parser.error(f"Missing {path}")
+    if not args.standing_photo.is_file():
+        parser.error(f"Missing {args.standing_photo}")
+    if args.reid_encoder == "clip" and not args.reid_weights.is_file():
+        parser.error(f"Missing {args.reid_weights}")
     if args.enrollment_run.name != "IMG_2137":
         parser.error("Use the verified IMG_2137 run for enrollment.")
 
@@ -84,7 +87,9 @@ def main():
     confirm_surface(root, seed_sighting["id"], "bed")
     with Image.open(args.standing_photo) as photo:
         add_reference_photo(root, NAME, photo.convert("RGB"))
-    matcher = IdentityMatcher(ClipEncoder(args.reid_weights.resolve()))
+    encoder = (DinoEncoder() if args.reid_encoder == "dino"
+               else ClipEncoder(args.reid_weights.resolve()))
+    matcher = IdentityMatcher(encoder)
 
     comparison = []
     for record, run in zip(recordings, runs):

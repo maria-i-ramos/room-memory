@@ -326,7 +326,8 @@ def unseen_since(root, sighting):
     """
     if (sighting is None or sighting["recorded_at"] is None
             or sighting["status"] not in ("estimated", "confirmed")
-            or sighting["identity_status"] == "review" or not sighting["location"]):
+            or sighting["identity_status"] == "review" or not sighting["location"]
+            or not (sighting["room"] or "").strip()):
         return []
     with connect(root) as db:
         return db.execute("""
@@ -335,7 +336,7 @@ def unseen_since(root, sighting):
               ON clip_surfaces.clip_id = clips.id AND clip_surfaces.surface = ?
             WHERE clips.status = 'ready' AND clip_surfaces.frames >= ?
               AND (clips.recorded_at > ? OR (clips.recorded_at = ? AND clips.id > ?))
-              AND clips.room IS ?
+              AND clips.room = ?
               AND clips.id NOT IN (
                   SELECT clip_id FROM sightings WHERE item = ? AND identity_status IS NOT 'dismissed')
             ORDER BY clips.recorded_at, clips.id

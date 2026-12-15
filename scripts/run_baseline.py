@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from visual_memory.video import inspect_video
 from visual_memory.frames import extract_frames
 from visual_memory.pipeline_config import DEFAULT_YOLOE_MODEL, ITEM_PROMPTS, SURFACES, room_prompts
-from visual_memory.hybrid import is_surface, merge_surface_detections
+from visual_memory.hybrid import DEFAULT_SURFACE_PROMPTS, is_surface, merge_surface_detections
 from visual_memory.detect import checklist_prompts, detect_objects
 
 
@@ -61,7 +61,7 @@ def main():
             parser.error("--surface-model needs detection; drop --skip-detection.")
         if not Path(args.surface_model).is_file():
             parser.error(f"Missing SAM 3 checkpoint: {args.surface_model}. See START_HERE.md.")
-        surface_prompts = args.surface_prompt or sorted(SURFACES - {"floor"})
+        surface_prompts = args.surface_prompt or list(DEFAULT_SURFACE_PROMPTS)
         # The surface detector owns the surfaces, so the object model is only asked for objects.
         if uses_yoloe:
             prompts = [p for p in (prompts or room_prompts(args.include_bottle_candidates)) if p not in SURFACES]

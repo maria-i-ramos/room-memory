@@ -6,6 +6,8 @@ detector's objects, is the cheaper of the two ways to use it.
 """
 from visual_memory.pipeline_config import SURFACES
 
+DEFAULT_SURFACE_PROMPTS = tuple(sorted(SURFACES - {"floor"}))
+
 
 def is_surface(detection):
     return detection["label"].casefold() in SURFACES

@@ -42,6 +42,15 @@ def test_a_later_sighting_of_the_item_anywhere_cancels_the_hint(tmp_path, make_r
     assert ri.unseen_since(root, located) == []
 
 
+def test_unlabeled_recordings_do_not_count_as_the_same_room(tmp_path, make_run):
+    root = make_root(tmp_path)
+    ri.index_run(root, make_run("a", [ON_BED] * 4), recorded_at=100)
+    ri.index_run(root, make_run("b", [BED_ONLY] * 4), recorded_at=200)
+    _, located = remote_history(root)
+    assert located["room"] is None
+    assert ri.unseen_since(root, located) == []
+
+
 def test_dismissing_a_false_candidate_turns_it_into_absence(tmp_path, make_run):
     root = make_root(tmp_path)
     ri.index_run(root, make_run("a", [ON_BED] * 4), room="Bedroom", recorded_at=100)
